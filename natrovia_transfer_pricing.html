@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NATROVIA · 关联交易定价模型</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --g-dark: #d4edbc;
+    --g-mid: #3d7a1e;
+    --g-bright: #2e6e10;
+    --g-accent: #2e7d12;
+    --surface0: #f4f7f2;
+    --surface2: #ffffff;
+    --surface3: #f4f7f2;
+    --surface4: #e6f0e0;
+    --border: rgba(46,125,18,0.15);
+    --border2: rgba(46,125,18,0.30);
+    --text: #1a2e1a;
+    --text2: #3d5c35;
+    --text3: #7a9a72;
+    --red: #c0392b;
+    --amber: #a06800;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+    --font-body: 'Noto Sans SC', sans-serif;
+  }
+
+  html { font-size: 14px; }
+  body { background: var(--surface0); color: var(--text); font-family: var(--font-body); min-height: 100vh; }
+
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(46,125,18,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(46,125,18,0.05) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* HEADER */
+  .header { display: flex; align-items: center; gap: 20px; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border2); margin-bottom: 1.5rem; }
+  .logo-grid { display: grid; grid-template-columns: repeat(4, 10px); gap: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--g-accent); }
+  .dot.dim { opacity: 0.2; } .dot.mid { opacity: 0.5; }
+  .header-brand { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 700; color: var(--g-accent); letter-spacing: 0.15em; text-transform: uppercase; }
+  .header-brand span { color: var(--text3); font-weight: 400; margin: 0 8px; }
+  .header-sub { font-size: 0.72rem; color: var(--text3); letter-spacing: 0.05em; margin-top: 3px; }
+
+  /* CTRL BAR */
+  .ctrl-bar { display: flex; align-items: center; gap: 1rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .ctrl-item { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 0.7rem; color: var(--text3); white-space: nowrap; font-family: var(--font-mono); }
+  .ctrl-bar select, .ctrl-bar input[type=number], .ctrl-bar input[type=text] {
+    background: var(--surface3); border: 1px solid var(--border2); color: var(--text);
+    padding: 5px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem; outline: none;
+  }
+  .ctrl-bar select:focus, .ctrl-bar input:focus { border-color: var(--g-accent); }
+
+  /* HK TOGGLE */
+  .hk-toggle-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .hk-toggle-label { font-size: 0.7rem; color: var(--text2); font-family: var(--font-mono); white-space: nowrap; }
+  .hk-toggle-state { font-size: 0.7rem; font-family: var(--font-mono); font-weight: 700; color: var(--g-accent); min-width: 28px; }
+  .hk-toggle-state.off { color: var(--text3); }
+  .toggle-switch { width: 36px; height: 20px; border-radius: 10px; background: #e0e8dc; border: 1px solid var(--border2); position: relative; cursor: pointer; transition: background 0.2s; }
+  .toggle-switch.on { background: var(--g-dark); border-color: var(--g-accent); }
+  .toggle-knob { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--text3); transition: transform 0.2s, background 0.2s; }
+  .toggle-switch.on .toggle-knob { transform: translateX(16px); background: var(--g-accent); }
+  .hk-disabled { opacity: 0.3; pointer-events: none; }
+  .flow-node.hk-node, .flow-arrow.hk-arrow { transition: opacity 0.3s; }
+  .flow-node.hk-node.collapsed, .flow-arrow.hk-arrow.collapsed { opacity: 0.2; }
+
+  /* STATUS BADGE */
+  .status-badge { display: inline-block; font-size: 0.62rem; font-family: var(--font-mono); padding: 2px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .badge-green { background: rgba(46,125,18,0.10); color: var(--g-accent); border: 1px solid var(--border2); }
+  .badge-amber { background: rgba(160,104,0,0.10); color: var(--amber); border: 1px solid rgba(160,104,0,0.3); }
+  .badge-red { background: rgba(192,57,43,0.10); color: var(--red); border: 1px solid rgba(192,57,43,0.3); }
+
+  /* FLOW BAR */
+  .flow-bar { display: flex; align-items: stretch; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; margin-bottom: 1.5rem; }
+  .flow-node { flex: 1; padding: 12px 16px; }
+  .flow-node:not(:last-child) { border-right: 1px solid var(--border); }
+  .fn-tag { font-size: 0.62rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-mono); }
+  .fn-name { font-size: 0.88rem; font-weight: 700; color: var(--g-accent); margin-top: 3px; font-family: var(--font-mono); }
+  .fn-price { font-size: 0.75rem; color: var(--text2); margin-top: 4px; font-family: var(--font-mono); min-height: 1.1em; }
+  .flow-arrow { display: flex; align-items: center; padding: 0 6px; color: var(--g-bright); font-size: 1.2rem; background: var(--surface2); }
+
+  /* MAIN GRID */
+  .main-grid { display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+
+  /* SECTION */
+  .section { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
+  .section:last-child { margin-bottom: 0; }
+  .section-title { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--g-bright); font-family: var(--font-mono); font-weight: 700; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ''; display: inline-block; width: 3px; height: 12px; background: var(--g-accent); border-radius: 2px; }
+
+  /* FIELDS */
+  .field { margin-bottom: 0.75rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 0.7rem; color: var(--text2); margin-bottom: 4px; }
+  .field input[type=number], .field select {
+    width: 100%; background: var(--surface3); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: 5px; font-family: var(--font-mono); font-size: 0.85rem;
+    outline: none; transition: border-color 0.15s; appearance: none; -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--g-accent); background: var(--surface4); }
+  .field select option { background: #fff; color: var(--text); }
+  .field .hint { font-size: 0.65rem; color: var(--text3); margin-top: 3px; line-height: 1.4; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* TABS */
+  .tab-bar { display: flex; background: var(--surface3); border: 1px solid var(--border); border-radius: 6px; padding: 3px; gap: 3px; margin-bottom: 1rem; }
+  .tab-btn { flex: 1; padding: 6px 8px; font-size: 0.68rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--text3); background: transparent; border: none; border-radius: 4px; cursor: pointer; transition: background 0.15s, color 0.15s; white-space: nowrap; }
+  .tab-btn.active { background: var(--g-dark); color: var(--g-accent); font-weight: 700; border: 1px solid var(--border2); }
+  .tab-btn:hover:not(.active) { background: var(--surface4); color: var(--text2); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* PROFIT RATE SLIDER - BIG */
+  .profit-slider-box { background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; }
+  .profit-slider-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
+  .profit-slider-label { font-size: 0.7rem; color: var(--text2); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+  .profit-rate-display { font-size: 2.5rem; font-weight: 700; color: var(--g-accent); font-family: var(--font-mono); line-height: 1; }
+  .profit-rate-display span { font-size: 1rem; color: var(--text3); }
+  input#profitRate {
+    -webkit-appearance: none; width: 100%; height: 6px; background: var(--surface4);
+    border-radius: 3px; outline: none; cursor: pointer; margin: 0.75rem 0 0.5rem;
+    border: 1px solid var(--border);
+  }
+  input#profitRate::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--g-accent); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.15); cursor: pointer; }
+  .profit-rate-marks { display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--text3); font-family: var(--font-mono); }
+
+  /* SLIDERS (profit split) */
+  .slider-group { margin-bottom: 0.7rem; }
+  .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .slider-name { font-size: 0.75rem; color: var(--text2); }
+  .slider-pct { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; color: var(--g-accent); min-width: 40px; text-align: right; }
+  input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; background: var(--surface4); border-radius: 2px; outline: none; cursor: pointer; border: 1px solid var(--border); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--g-accent); border: 2px solid #fff; cursor: pointer; }
+  .slider-total { font-size: 0.65rem; color: var(--text3); margin-top: 6px; font-family: var(--font-mono); }
+
+  /* METRICS */
+  .metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .metric-row.tri { grid-template-columns: 1fr 1fr 1fr; }
+  .metric { background: var(--surface3); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; }
+  .metric.highlight { border-color: var(--g-accent); background: rgba(46,125,18,0.06); }
+  .metric.warn { border-color: var(--amber); }
+  .metric.danger { border-color: var(--red); }
+  .m-label { font-size: 0.62rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono); }
+  .m-val { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 700; color: var(--g-accent); margin-top: 4px; }
+  .metric.warn .m-val { color: var(--amber); }
+  .metric.danger .m-val { color: var(--red); }
+  .m-sub { font-size: 0.62rem; color: var(--text3); margin-top: 3px; }
+  .margin-bar-wrap { height: 3px; background: var(--surface4); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .margin-bar { height: 100%; border-radius: 2px; transition: width 0.3s, background 0.3s; }
+
+  /* COST BREAKDOWN */
+  .breakdown { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+  .bk-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 14px; border-bottom: 1px solid var(--border); }
+  .bk-row:last-child { border-bottom: none; }
+  .bk-row.subtotal { background: var(--surface3); }
+  .bk-row.grand { background: var(--g-dark); border-top: 1px solid var(--border2); }
+  .bk-row.selling { background: rgba(46,125,18,0.05); }
+  .bk-label { font-size: 0.78rem; color: var(--text2); }
+  .bk-label.bold { font-weight: 700; color: var(--text); }
+  .bk-val { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; color: var(--text); }
+  .bk-val.pos { color: var(--g-accent); }
+  .bk-val.neg { color: var(--red); }
+  .bk-val.big { font-size: 1rem; color: var(--g-accent); }
+  .bk-val.selling { font-size: 1rem; color: var(--g-bright); font-weight: 700; }
+
+  /* TRANSFER PRICES */
+  .tp-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+  .tp-box { background: var(--surface3); border: 1px solid var(--border2); border-radius: 6px; padding: 12px; }
+  .tp-step { font-size: 0.6rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 4px; }
+  .tp-route { font-size: 0.7rem; color: var(--g-bright); font-family: var(--font-mono); font-weight: 600; margin-bottom: 6px; }
+  .tp-price { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--g-accent); }
+  .tp-note { font-size: 0.65rem; color: var(--text3); margin-top: 4px; line-height: 1.4; }
+  .tp-tag { display: inline-block; font-size: 0.6rem; background: rgba(46,125,18,0.10); color: var(--g-bright); border: 1px solid var(--border2); border-radius: 3px; padding: 1px 6px; font-family: var(--font-mono); margin-top: 4px; }
+
+  /* DISCLAIMER */
+  .disclaimer { background: rgba(160,104,0,0.06); border: 1px solid rgba(160,104,0,0.25); border-radius: 6px; padding: 12px 16px; font-size: 0.7rem; color: var(--text2); line-height: 1.7; margin-top: 1rem; }
+  .disclaimer strong { color: var(--amber); }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .tp-grid { grid-template-columns: 1fr; }
+    .metric-row.tri { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 540px) {
+    .metric-row, .metric-row.tri, .field-row { grid-template-columns: 1fr; }
+    .tp-grid { grid-template-columns: 1fr; }
+  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface0); }
+  ::-webkit-scrollbar-thumb { background: var(--g-dark); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-grid">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot mid"></div>
+      <div class="dot"></div><div class="dot"></div><div class="dot mid"></div><div class="dot dim"></div>
+      <div class="dot"></div><div class="dot mid"></div><div class="dot dim"></div><div class="dot dim"></div>
+    </div>
+    <div>
+      <div class="header-brand">NATROVIA <span>·</span> 关联交易定价模型</div>
+      <div class="header-sub" id="headerSub">青岛主体 → 香港 Ltd → 荷兰 BV → 欧洲终端客户</div>
+    </div>
+  </div>
+
+  <!-- CTRL BAR -->
+  <div class="ctrl-bar">
+    <div class="ctrl-item">
+      <span class="ctrl-label">报价货币</span>
+      <select id="currency" onchange="calc()">
+        <option value="EUR">EUR €</option>
+        <option value="USD">USD $</option>
+        <option value="CNY">CNY ¥</option>
+      </select>
+    </div>
+    <div class="ctrl-item">
+      <span class="ctrl-label">1 外币 = CNY</span>
+      <input type="number" id="fxRate" value="7.80" step="0.01" style="width:80px;" oninput="calc()">
+    </div>
+    <div class="ctrl-item">
+      <span class="ctrl-label">货物名称</span>
+      <input type="text" id="goodsName" value="食品原料" style="width:130px;" oninput="calc()">
+    </div>
+    <div class="ctrl-item" style="margin-left:auto; gap:12px;">
+      <label class="hk-toggle-wrap" title="关闭后：青岛直连荷兰两层结构">
+        <span class="hk-toggle-label">香港中间层</span>
+        <div class="toggle-switch on" id="hkToggle" onclick="toggleHK()">
+          <div class="toggle-knob"></div>
+        </div>
+        <span class="hk-toggle-state" id="hkToggleState">启用</span>
+      </label>
+      <span id="statusBadge" class="status-badge badge-green">就绪</span>
+    </div>
+  </div>
+
+  <!-- FLOW BAR -->
+  <div class="flow-bar">
+    <div class="flow-node">
+      <div class="fn-tag">出口方</div>
+      <div class="fn-name">青岛主体</div>
+      <div class="fn-price" id="flow1">FOB —</div>
+    </div>
+    <div class="flow-arrow hk-arrow">→</div>
+    <div class="flow-node hk-node">
+      <div class="fn-tag">中转发票</div>
+      <div class="fn-name">香港 Ltd</div>
+      <div class="fn-price" id="flow2">CIF —</div>
+    </div>
+    <div class="flow-arrow hk-arrow">→</div>
+    <div class="flow-node">
+      <div class="fn-tag">欧洲进口商</div>
+      <div class="fn-name">荷兰 BV</div>
+      <div class="fn-price" id="flow3">到仓 —</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">
+      <div class="fn-tag">终端买家</div>
+      <div class="fn-name">欧洲客户</div>
+      <div class="fn-price" id="flow4">售价 —</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT INPUTS -->
+    <div>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('basic',this)">基础</button>
+        <button class="tab-btn" onclick="switchTab('tax',this)">税务</button>
+        <button class="tab-btn" onclick="switchTab('logistics',this)">物流</button>
+        <button class="tab-btn" onclick="switchTab('split',this)">利润分配</button>
+      </div>
+
+      <!-- TAB: BASIC -->
+      <div class="tab-panel active" id="tab-basic">
+        <div class="section">
+          <div class="section-title">货物 &amp; 采购</div>
+          <div class="field-row">
+            <div class="field">
+              <label>数量（kg / 件 / 箱）</label>
+              <input type="number" id="qty" value="1000" min="1" oninput="calc()">
+            </div>
+            <div class="field">
+              <label>采购成本（CNY / 单位）</label>
+              <input type="number" id="costPerUnit" value="50.00" step="0.01" oninput="calc()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: TAX -->
+      <div class="tab-panel" id="tab-tax">
+        <div class="section">
+          <div class="section-title">中国出口退税</div>
+          <div class="field-row">
+            <div class="field">
+              <label>出口退税率 %</label>
+              <input type="number" id="vatRefundRate" value="9" step="0.5" min="0" max="13" oninput="calc()">
+              <div class="hint">食品原料常见 9%～13%</div>
+            </div>
+            <div class="field">
+              <label>适用增值税率 %</label>
+              <input type="number" id="vatRate" value="13" step="1" oninput="calc()">
+            </div>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-title">欧盟进口关税 &amp; VAT</div>
+          <div class="field-row">
+            <div class="field">
+              <label>EU 关税率 %</label>
+              <input type="number" id="euTariffRate" value="6.5" step="0.1" oninput="calc()">
+              <div class="hint">基于 CIF 价计算</div>
+            </div>
+            <div class="field">
+              <label>荷兰进口 VAT %</label>
+              <input type="number" id="nlVatRate" value="21" step="1" oninput="calc()">
+            </div>
+          </div>
+          <div class="field">
+            <label>荷兰 BV 进口 VAT 可抵扣？</label>
+            <select id="nlVatDeductible" onchange="calc()">
+              <option value="1">是（VAT 已注册，可抵扣）</option>
+              <option value="0">否（计入成本）</option>
+            </select>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-title">企业所得税（参考）</div>
+          <div class="field-row">
+            <div class="field">
+              <label>青岛主体 %</label>
+              <input type="number" id="cnCorpTax" value="25" oninput="calc()">
+            </div>
+            <div class="field">
+              <label>香港 Ltd %</label>
+              <input type="number" id="hkCorpTax" value="8.25" step="0.25" oninput="calc()">
+            </div>
+          </div>
+          <div class="field" style="max-width:50%">
+            <label>荷兰 BV %</label>
+            <input type="number" id="nlCorpTax" value="19" oninput="calc()">
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: LOGISTICS -->
+      <div class="tab-panel" id="tab-logistics">
+        <div class="section">
+          <div class="section-title">中国端费用（CNY）</div>
+          <div class="field-row">
+            <div class="field">
+              <label>内陆运费（工厂→港）</label>
+              <input type="number" id="cnInlandFreight" value="2000" oninput="calc()">
+            </div>
+            <div class="field">
+              <label>青岛港杂费</label>
+              <input type="number" id="cnPortFees" value="3500" oninput="calc()">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>国际海运费</label>
+              <input type="number" id="oceanFreight" value="8000" oninput="calc()">
+            </div>
+            <div class="field">
+              <label>货物保险费</label>
+              <input type="number" id="insurance" value="500" oninput="calc()">
+            </div>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-title">欧洲端费用（CNY）</div>
+          <div class="field-row">
+            <div class="field">
+              <label>目的港杂费</label>
+              <input type="number" id="euPortFees" value="4000" oninput="calc()">
+            </div>
+            <div class="field">
+              <label>欧洲陆运费</label>
+              <input type="number" id="euInlandFreight" value="3000" oninput="calc()">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>清关代理费</label>
+              <input type="number" id="euCustomsBroker" value="1500" oninput="calc()">
+            </div>
+            <div class="field">
+              <label>仓储费（月）</label>
+              <input type="number" id="euWarehouse" value="2000" oninput="calc()">
+            </div>
+          </div>
+          <div class="field" style="max-width:50%">
+            <label>其他杂费</label>
+            <input type="number" id="euMisc" value="1000" oninput="calc()">
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SPLIT -->
+      <div class="tab-panel" id="tab-split">
+        <div class="section">
+          <div class="section-title">利润分配比例</div>
+          <div class="hint" style="margin-bottom:1rem; font-size:0.7rem; color:var(--text3); line-height:1.6;">拖拽滑条，总计自动锁定 100%。比例影响各段关联交易转让价格。</div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-name">青岛主体（China OpCo）</span>
+              <span class="slider-pct" id="sv-cn">40%</span>
+            </div>
+            <input type="range" id="sl-cn" min="0" max="100" value="40" step="1" oninput="syncSliders('cn')">
+          </div>
+          <div class="slider-group" id="hk-slider-group">
+            <div class="slider-header">
+              <span class="slider-name">香港 Ltd（HK HoldCo）</span>
+              <span class="slider-pct" id="sv-hk">20%</span>
+            </div>
+            <input type="range" id="sl-hk" min="0" max="100" value="20" step="1" oninput="syncSliders('hk')">
+          </div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-name">荷兰 BV（NL DistCo）</span>
+              <span class="slider-pct" id="sv-nl">40%</span>
+            </div>
+            <input type="range" id="sl-nl" min="0" max="100" value="40" step="1" oninput="syncSliders('nl')">
+          </div>
+          <div class="slider-total" id="sliderTotal">合计：100%</div>
+        </div>
+        <div class="section">
+          <div class="section-title">合理性参考</div>
+          <div style="font-size:0.72rem; color:var(--text2); line-height:1.9;">
+            <div>· <strong style="color:var(--g-bright)">青岛主体</strong>：承担采购/生产，常规利润率 5%～15%</div>
+            <div>· <strong style="color:var(--g-bright)">香港 Ltd</strong>：纯中转，利润应极小（0%～5%），需证明经济实质</div>
+            <div>· <strong style="color:var(--g-bright)">荷兰 BV</strong>：承担分销/库存风险，利润匹配功能</div>
+            <div style="margin-top:6px; color:var(--text3);">※ 实际比例需通过功能分析确定，请咨询转让定价专家</div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /left -->
+
+    <!-- RIGHT OUTPUTS -->
+    <div>
+
+      <!-- ★ PROFIT RATE SLIDER - CENTER STAGE -->
+      <div class="profit-slider-box">
+        <div class="profit-slider-top">
+          <span class="profit-slider-label">目标利润率（对到岸成本加成）</span>
+          <div class="profit-rate-display" id="profitRateDisplay">20<span>%</span></div>
+        </div>
+        <input type="range" id="profitRate" min="0" max="100" value="20" step="1" oninput="calc()">
+        <div class="profit-rate-marks">
+          <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+        </div>
+      </div>
+
+      <!-- SUMMARY METRICS -->
+      <div class="section">
+        <div class="section-title">关键数字</div>
+        <div class="metric-row">
+          <div class="metric">
+            <div class="m-label">到岸总成本</div>
+            <div class="m-val" id="s-allCost">—</div>
+            <div class="m-sub">CNY（扣退税后）</div>
+          </div>
+          <div class="metric">
+            <div class="m-label">单位到岸成本</div>
+            <div class="m-val" id="s-unitCost">—</div>
+            <div class="m-sub" id="s-unitCostCur">外币/单位</div>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div class="metric highlight" id="m-sellPrice">
+            <div class="m-label">建议终端售价（单位）</div>
+            <div class="m-val" id="s-sellUnit">—</div>
+            <div class="m-sub" id="s-sellUnitSub">—</div>
+          </div>
+          <div class="metric highlight" id="m-net">
+            <div class="m-label">税前净利润（总）</div>
+            <div class="m-val" id="s-netProfit">—</div>
+            <div class="m-sub" id="s-marginLabel">净利率 —%</div>
+            <div class="margin-bar-wrap"><div class="margin-bar" id="marginBar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COST BREAKDOWN -->
+      <div class="section">
+        <div class="section-title">成本明细 → 售价推导</div>
+        <div class="breakdown">
+          <div class="bk-row"><span class="bk-label">采购成本（总）</span><span class="bk-val" id="r-cost">—</span></div>
+          <div class="bk-row"><span class="bk-label">出口退税（冲减）</span><span class="bk-val pos" id="r-vatRefund">—</span></div>
+          <div class="bk-row"><span class="bk-label">中国端物流（内陆 + 港杂）</span><span class="bk-val" id="r-cnLog">—</span></div>
+          <div class="bk-row"><span class="bk-label">国际运保费</span><span class="bk-val" id="r-freight">—</span></div>
+          <div class="bk-row"><span class="bk-label">EU 进口关税</span><span class="bk-val neg" id="r-tariff">—</span></div>
+          <div class="bk-row"><span class="bk-label">荷兰进口 VAT（不可退部分）</span><span class="bk-val neg" id="r-nlvat">—</span></div>
+          <div class="bk-row"><span class="bk-label">欧洲端物流（港杂+陆运+清关+仓储+杂）</span><span class="bk-val" id="r-euLog">—</span></div>
+          <div class="bk-row subtotal"><span class="bk-label bold">到岸总成本</span><span class="bk-val big" id="r-totalCost">—</span></div>
+          <div class="bk-row"><span class="bk-label">加成利润（<span id="r-marginPct">20</span>%）</span><span class="bk-val pos" id="r-profitAmt">—</span></div>
+          <div class="bk-row grand"><span class="bk-label bold">建议终端售价（总）</span><span class="bk-val selling" id="r-sellTotal">—</span></div>
+        </div>
+      </div>
+
+      <!-- TRANSFER PRICES -->
+      <div class="section">
+        <div class="section-title">关联交易转让定价</div>
+        <div class="tp-grid">
+          <div class="tp-box">
+            <div class="tp-step" id="tp-step-1">① 青岛 → 香港</div>
+            <div class="tp-route" id="tp-route-1">FOB 青岛</div>
+            <div class="tp-price" id="tp-cn-hk">—</div>
+            <div class="tp-note" id="tp-cn-hk-note">—</div>
+            <div class="tp-tag" id="tp-cn-hk-tag">—</div>
+          </div>
+          <div class="tp-box" id="tp-box-hk">
+            <div class="tp-step">② 香港 → 荷兰</div>
+            <div class="tp-route">CIF 鹿特丹</div>
+            <div class="tp-price" id="tp-hk-nl">—</div>
+            <div class="tp-note" id="tp-hk-nl-note">—</div>
+            <div class="tp-tag" id="tp-hk-nl-tag">—</div>
+          </div>
+          <div class="tp-box">
+            <div class="tp-step">③ 荷兰 → 客户</div>
+            <div class="tp-route">终端合同价</div>
+            <div class="tp-price" id="tp-nl-end">—</div>
+            <div class="tp-note" id="tp-nl-end-note">—</div>
+            <div class="tp-tag">终端售价</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENTITY PROFITS -->
+      <div class="section">
+        <div class="section-title">各主体税后利润分配</div>
+        <div class="metric-row tri">
+          <div class="metric" id="m-cn">
+            <div class="m-label">青岛主体</div>
+            <div class="m-val" id="mv-cn">—</div>
+            <div class="m-sub" id="ms-cn">—</div>
+          </div>
+          <div class="metric" id="m-hk">
+            <div class="m-label">香港 Ltd</div>
+            <div class="m-val" id="mv-hk">—</div>
+            <div class="m-sub" id="ms-hk">—</div>
+          </div>
+          <div class="metric" id="m-nl">
+            <div class="m-label">荷兰 BV</div>
+            <div class="m-val" id="mv-nl">—</div>
+            <div class="m-sub" id="ms-nl">—</div>
+          </div>
+        </div>
+        <div style="font-size:0.68rem; color:var(--text3); margin-top:6px;">※ 荷兰 BV 实际以 EUR 核算，CNY 数字仅供参考</div>
+      </div>
+
+    </div><!-- /right -->
+  </div><!-- /main-grid -->
+
+  <div class="disclaimer">
+    <strong>⚠ 重要法律提示：</strong>本工具仅供内部参考，不构成税务建议。关联交易定价须符合 OECD 转让定价指南的"独立交易原则"。实际定价方案、转让定价文档及税务申报<strong>必须</strong>委托持牌税务师审核。香港公司经济实质、荷兰 BV 的 ATAD 合规、中国大陆关联申报均需专项咨询。
+  </div>
+
+</div>
+
+<script>
+let hkEnabled = true;
+
+function v(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function curSym(cur) { return cur === 'EUR' ? '€' : cur === 'USD' ? '$' : '¥'; }
+function fmtN(n, sym) {
+  if (isNaN(n)) return '—';
+  const neg = n < 0;
+  return (neg ? '-' : '') + (sym || '¥') + Math.abs(n).toLocaleString('zh-CN', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+}
+
+function toggleHK() {
+  hkEnabled = !hkEnabled;
+  const sw = document.getElementById('hkToggle');
+  const state = document.getElementById('hkToggleState');
+  sw.classList.toggle('on', hkEnabled);
+  state.textContent = hkEnabled ? '启用' : '关闭';
+  state.classList.toggle('off', !hkEnabled);
+  document.querySelectorAll('.hk-node, .hk-arrow').forEach(el => el.classList.toggle('collapsed', !hkEnabled));
+  document.getElementById('hk-slider-group').classList.toggle('hk-disabled', !hkEnabled);
+  document.getElementById('tp-box-hk').classList.toggle('hk-disabled', !hkEnabled);
+  document.getElementById('m-hk').classList.toggle('hk-disabled', !hkEnabled);
+  document.getElementById('headerSub').textContent = hkEnabled
+    ? '青岛主体 → 香港 Ltd → 荷兰 BV → 欧洲终端客户'
+    : '青岛主体 → 荷兰 BV → 欧洲终端客户（两层直连）';
+
+  if (!hkEnabled) {
+    document.getElementById('sl-hk').value = 0;
+    document.getElementById('sv-hk').textContent = '0%';
+    const cn = parseInt(document.getElementById('sl-cn').value);
+    const nl = parseInt(document.getElementById('sl-nl').value);
+    const tot = cn + nl || 1;
+    const newCn = Math.round(cn / tot * 100);
+    document.getElementById('sl-cn').value = newCn;
+    document.getElementById('sl-nl').value = 100 - newCn;
+    document.getElementById('sv-cn').textContent = newCn + '%';
+    document.getElementById('sv-nl').textContent = (100 - newCn) + '%';
+  } else {
+    document.getElementById('sl-cn').value = 40; document.getElementById('sv-cn').textContent = '40%';
+    document.getElementById('sl-hk').value = 20; document.getElementById('sv-hk').textContent = '20%';
+    document.getElementById('sl-nl').value = 40; document.getElementById('sv-nl').textContent = '40%';
+  }
+  calc();
+}
+
+function syncSliders(moved) {
+  const ids = hkEnabled ? ['cn', 'hk', 'nl'] : ['cn', 'nl'];
+  const vals = {};
+  ids.forEach(k => vals[k] = parseInt(document.getElementById('sl-' + k).value));
+  const mv = vals[moved];
+  const others = ids.filter(k => k !== moved);
+  const oSum = others.reduce((a, k) => a + vals[k], 0);
+  const rem = 100 - mv;
+  if (oSum === 0) others.forEach(k => { vals[k] = Math.round(rem / others.length); });
+  else others.forEach(k => { vals[k] = Math.round(vals[k] / oSum * rem); });
+  let tot = mv + others.reduce((a, k) => a + vals[k], 0);
+  if (tot !== 100) vals[others[others.length - 1]] += (100 - tot);
+  ids.forEach(k => { document.getElementById('sl-' + k).value = vals[k]; document.getElementById('sv-' + k).textContent = vals[k] + '%'; });
+  if (!hkEnabled) { document.getElementById('sl-hk').value = 0; document.getElementById('sv-hk').textContent = '0%'; }
+  document.getElementById('sliderTotal').textContent = '合计：' + ['cn','hk','nl'].reduce((a,k) => a + parseInt(document.getElementById('sl-'+k).value), 0) + '%';
+  calc();
+}
+
+function switchTab(tab, btn) {
+  ['basic','tax','logistics','split'].forEach(t => document.getElementById('tab-'+t).classList.toggle('active', t===tab));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function calc() {
+  const cur = document.getElementById('currency').value;
+  const fx = parseFloat(document.getElementById('fxRate').value) || 7.8;
+  const sym = curSym(cur);
+  const qty = v('qty');
+  const costPerUnit = v('costPerUnit');
+  const profitRate = parseInt(document.getElementById('profitRate').value) / 100;
+
+  document.getElementById('profitRateDisplay').innerHTML = parseInt(document.getElementById('profitRate').value) + '<span>%</span>';
+  document.getElementById('r-marginPct').textContent = parseInt(document.getElementById('profitRate').value);
+
+  const totalCostCNY = qty * costPerUnit;
+  const vatRefundRate = v('vatRefundRate') / 100;
+  const vatRate = v('vatRate') / 100;
+  const vatRefund = totalCostCNY * (vatRefundRate / (1 + vatRate));
+
+  const cnInland = v('cnInlandFreight');
+  const cnPort = v('cnPortFees');
+  const ocean = v('oceanFreight');
+  const ins = v('insurance');
+  const euPort = v('euPortFees');
+  const euInland = v('euInlandFreight');
+  const euBroker = v('euCustomsBroker');
+  const euWh = v('euWarehouse');
+  const euMisc = v('euMisc');
+
+  const cifValueCNY = totalCostCNY + ocean + ins;
+  const cifValueForeign = cifValueCNY / fx;
+  const euTariffRate = v('euTariffRate') / 100;
+  const euTariff = cifValueForeign * euTariffRate * fx;
+  const nlVatRate = v('nlVatRate') / 100;
+  const nlVatDeductible = parseInt(document.getElementById('nlVatDeductible').value);
+  const nlVatBase = cifValueForeign + cifValueForeign * euTariffRate;
+  const nlVatAmt = nlVatBase * nlVatRate * fx;
+  const nlVatCost = nlVatDeductible ? 0 : nlVatAmt;
+
+  // TOTAL LANDED COST (CNY)
+  const totalLanded = totalCostCNY - vatRefund + cnInland + cnPort + ocean + ins + euPort + euInland + euBroker + euWh + euMisc + euTariff + nlVatCost;
+
+  // SELLING PRICE derived from cost + markup
+  const totalProfit = totalLanded * profitRate;
+  const totalRevenueCNY = totalLanded + totalProfit;
+  const totalRevenueForeign = totalRevenueCNY / fx;
+  const sellPricePerUnit = qty > 0 ? totalRevenueForeign / qty : 0;
+  const unitCostForeign = qty > 0 ? (totalLanded / fx) / qty : 0;
+  const netMargin = totalRevenueCNY > 0 ? totalProfit / totalRevenueCNY * 100 : 0;
+
+  // PROFIT SPLIT
+  const cnPct = parseInt(document.getElementById('sl-cn').value) / 100;
+  const hkPct = hkEnabled ? parseInt(document.getElementById('sl-hk').value) / 100 : 0;
+  const nlPct = parseInt(document.getElementById('sl-nl').value) / 100;
+  const cnProfit = totalProfit * cnPct;
+  const hkProfit = totalProfit * hkPct;
+  const nlProfit = totalProfit * nlPct;
+  const cnTax = v('cnCorpTax') / 100;
+  const hkTax = v('hkCorpTax') / 100;
+  const nlTax = v('nlCorpTax') / 100;
+  const cnAfter = cnProfit * (1 - cnTax);
+  const hkAfter = hkProfit * (1 - hkTax);
+  const nlAfter = nlProfit * (1 - nlTax);
+
+  // TRANSFER PRICES
+  const fobCNY = totalCostCNY - vatRefund + cnInland + cnPort + cnProfit;
+  const fobForeign = fobCNY / fx;
+  const fobPerUnit = qty > 0 ? fobForeign / qty : 0;
+  const cifForeign = fobForeign + (ocean + ins) / fx + (hkEnabled ? hkProfit / fx : 0);
+  const cifPerUnit = qty > 0 ? cifForeign / qty : 0;
+
+  // ── RENDER ──
+
+  // Summary
+  document.getElementById('s-allCost').textContent = fmtN(totalLanded, '¥');
+  document.getElementById('s-unitCost').textContent = sym + unitCostForeign.toFixed(2);
+  document.getElementById('s-unitCostCur').textContent = cur + '/单位';
+  document.getElementById('s-sellUnit').textContent = sym + sellPricePerUnit.toFixed(2);
+  document.getElementById('s-sellUnitSub').textContent = '总额 ' + sym + totalRevenueForeign.toFixed(0);
+  document.getElementById('s-netProfit').textContent = fmtN(totalProfit, '¥');
+  document.getElementById('s-marginLabel').textContent = '对售价净利率 ' + netMargin.toFixed(1) + '%';
+
+  const bar = document.getElementById('marginBar');
+  bar.style.width = Math.max(0, Math.min(100, netMargin)) + '%';
+  bar.style.background = netMargin < 5 ? '#c0392b' : netMargin < 15 ? '#a06800' : '#2e7d12';
+  document.getElementById('m-net').className = 'metric' + (netMargin < 0 ? ' danger' : netMargin < 10 ? ' warn' : ' highlight');
+
+  const badge = document.getElementById('statusBadge');
+  if (totalProfit < 0) { badge.textContent = '亏损'; badge.className = 'status-badge badge-red'; }
+  else if (netMargin < 10) { badge.textContent = '利润偏低'; badge.className = 'status-badge badge-amber'; }
+  else { badge.textContent = '正常'; badge.className = 'status-badge badge-green'; }
+
+  // Breakdown
+  document.getElementById('r-cost').textContent = fmtN(totalCostCNY, '¥');
+  document.getElementById('r-vatRefund').textContent = '+¥' + vatRefund.toLocaleString('zh-CN', {maximumFractionDigits:0});
+  document.getElementById('r-cnLog').textContent = fmtN(cnInland + cnPort, '¥');
+  document.getElementById('r-freight').textContent = fmtN(ocean + ins, '¥');
+  document.getElementById('r-tariff').textContent = fmtN(euTariff, '¥');
+  document.getElementById('r-nlvat').textContent = nlVatDeductible ? '¥0（可抵扣）' : fmtN(nlVatAmt, '¥');
+  document.getElementById('r-euLog').textContent = fmtN(euPort + euInland + euBroker + euWh + euMisc, '¥');
+  document.getElementById('r-totalCost').textContent = fmtN(totalLanded, '¥');
+  document.getElementById('r-profitAmt').textContent = '+' + fmtN(totalProfit, '¥');
+  document.getElementById('r-sellTotal').textContent = sym + totalRevenueForeign.toFixed(0) + '  (' + fmtN(totalRevenueCNY, '¥') + ')';
+
+  // Transfer prices
+  if (hkEnabled) {
+    document.getElementById('tp-step-1').textContent = '① 青岛 → 香港';
+    document.getElementById('tp-route-1').textContent = 'FOB 青岛';
+    document.getElementById('tp-cn-hk').textContent = sym + fobPerUnit.toFixed(2) + '/单位';
+    document.getElementById('tp-cn-hk-note').textContent = '总额 ' + sym + fobForeign.toFixed(0);
+    document.getElementById('tp-cn-hk-tag').textContent = '含青岛 ' + (cnPct*100).toFixed(0) + '% 利润';
+    document.getElementById('tp-hk-nl').textContent = sym + cifPerUnit.toFixed(2) + '/单位';
+    document.getElementById('tp-hk-nl-note').textContent = '总额 ' + sym + cifForeign.toFixed(0);
+    document.getElementById('tp-hk-nl-tag').textContent = '含香港 ' + (hkPct*100).toFixed(0) + '% 利润';
+  } else {
+    document.getElementById('tp-step-1').textContent = '① 青岛 → 荷兰（直连）';
+    document.getElementById('tp-route-1').textContent = 'CIF 鹿特丹';
+    document.getElementById('tp-cn-hk').textContent = sym + cifPerUnit.toFixed(2) + '/单位';
+    document.getElementById('tp-cn-hk-note').textContent = '总额 ' + sym + cifForeign.toFixed(0);
+    document.getElementById('tp-cn-hk-tag').textContent = '含青岛 ' + (cnPct*100).toFixed(0) + '% 利润';
+    document.getElementById('tp-hk-nl').textContent = '—';
+    document.getElementById('tp-hk-nl-note').textContent = '香港层已关闭';
+    document.getElementById('tp-hk-nl-tag').textContent = '不适用';
+  }
+  document.getElementById('tp-nl-end').textContent = sym + sellPricePerUnit.toFixed(2) + '/单位';
+  document.getElementById('tp-nl-end-note').textContent = '总额 ' + sym + totalRevenueForeign.toFixed(0);
+
+  // Flow bar
+  document.getElementById('flow1').textContent = 'FOB ' + sym + fobPerUnit.toFixed(2) + '/单位';
+  document.getElementById('flow2').textContent = hkEnabled ? ('CIF ' + sym + cifPerUnit.toFixed(2) + '/单位') : '已关闭';
+  document.getElementById('flow3').textContent = 'CIF ' + sym + cifPerUnit.toFixed(2) + '/单位';
+  document.getElementById('flow4').textContent = sym + sellPricePerUnit.toFixed(2) + '/单位';
+
+  // Entity profits
+  const entities = [
+    {id:'cn', after:cnAfter, pre:cnProfit, tax:v('cnCorpTax')},
+    {id:'hk', after:hkAfter, pre:hkProfit, tax:v('hkCorpTax')},
+    {id:'nl', after:nlAfter, pre:nlProfit, tax:v('nlCorpTax')},
+  ];
+  const activeAfter = hkEnabled ? [cnAfter, hkAfter, nlAfter] : [cnAfter, nlAfter];
+  const maxAfter = Math.max(...activeAfter);
+  entities.forEach(e => {
+    const m = document.getElementById('m-' + e.id);
+    if (m.classList.contains('hk-disabled')) { document.getElementById('mv-hk').textContent = '—'; document.getElementById('ms-hk').textContent = '香港层已关闭'; return; }
+    document.getElementById('mv-' + e.id).textContent = fmtN(e.after, '¥');
+    document.getElementById('ms-' + e.id).textContent = '税前¥' + (e.pre/10000).toFixed(1) + 'W · 税率' + e.tax + '%';
+    m.className = 'metric' + (e.after === maxAfter && e.after > 0 ? ' highlight' : e.after < 0 ? ' danger' : '');
+  });
+}
+
+calc();
+</script>
+</body>
+</html>
