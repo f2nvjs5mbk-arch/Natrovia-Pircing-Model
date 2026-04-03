@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NATROVIA · 关联交易定价模型</title>
+<title>NATROVIA · 定价工具</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -26,11 +26,11 @@
     --red: #c0392b;
     --amber: #a06800;
     --font-mono: 'JetBrains Mono', 'Courier New', monospace;
-    --font-body: 'Noto Sans SC', sans-serif;
+    --font-body: 'Roboto', 'Noto Sans SC', sans-serif;
   }
 
-  html { font-size: 14px; }
-  body { background: var(--surface0); color: var(--text); font-family: var(--font-body); min-height: 100vh; }
+  html { font-size: 16px; }
+  body { background: var(--surface0); color: var(--text); font-family: 'Roboto', 'Noto Sans SC', sans-serif; min-height: 100vh; font-size: 1rem; line-height: 1.6; }
 
   body::before {
     content: ''; position: fixed; inset: 0;
@@ -47,12 +47,12 @@
   .dot.dim { opacity: 0.2; } .dot.mid { opacity: 0.5; }
   .header-brand { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 700; color: var(--g-accent); letter-spacing: 0.15em; text-transform: uppercase; }
   .header-brand span { color: var(--text3); font-weight: 400; margin: 0 8px; }
-  .header-sub { font-size: 0.72rem; color: var(--text3); letter-spacing: 0.05em; margin-top: 3px; }
+  .header-sub { font-size: 0.84rem; color: var(--text3); letter-spacing: 0.05em; margin-top: 3px; }
 
   /* CTRL BAR */
   .ctrl-bar { display: flex; align-items: center; gap: 1rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; margin-bottom: 1.5rem; flex-wrap: wrap; }
   .ctrl-item { display: flex; align-items: center; gap: 8px; }
-  .ctrl-label { font-size: 0.7rem; color: var(--text3); white-space: nowrap; font-family: var(--font-mono); }
+  .ctrl-label { font-size: 0.94rem; color: var(--text3); white-space: nowrap; font-family: var(--font-mono); }
   .ctrl-bar select, .ctrl-bar input[type=number], .ctrl-bar input[type=text] {
     background: var(--surface3); border: 1px solid var(--border2); color: var(--text);
     padding: 5px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem; outline: none;
@@ -61,8 +61,8 @@
 
   /* HK TOGGLE */
   .hk-toggle-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-  .hk-toggle-label { font-size: 0.7rem; color: var(--text2); font-family: var(--font-mono); white-space: nowrap; }
-  .hk-toggle-state { font-size: 0.7rem; font-family: var(--font-mono); font-weight: 700; color: var(--g-accent); min-width: 28px; }
+  .hk-toggle-label { font-size: 0.94rem; color: var(--text2); font-family: var(--font-mono); white-space: nowrap; }
+  .hk-toggle-state { font-size: 0.94rem; font-family: var(--font-mono); font-weight: 700; color: var(--g-accent); min-width: 28px; }
   .hk-toggle-state.off { color: var(--text3); }
   .toggle-switch { width: 36px; height: 20px; border-radius: 10px; background: #e0e8dc; border: 1px solid var(--border2); position: relative; cursor: pointer; transition: background 0.2s; }
   .toggle-switch.on { background: var(--g-dark); border-color: var(--g-accent); }
@@ -73,7 +73,7 @@
   .flow-node.hk-node.collapsed, .flow-arrow.hk-arrow.collapsed { opacity: 0.2; }
 
   /* STATUS BADGE */
-  .status-badge { display: inline-block; font-size: 0.62rem; font-family: var(--font-mono); padding: 2px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .status-badge { display: inline-block; font-size: 1rem; font-family: var(--font-mono); padding: 2px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
   .badge-green { background: rgba(46,125,18,0.10); color: var(--g-accent); border: 1px solid var(--border2); }
   .badge-amber { background: rgba(160,104,0,0.10); color: var(--amber); border: 1px solid rgba(160,104,0,0.3); }
   .badge-red { background: rgba(192,57,43,0.10); color: var(--red); border: 1px solid rgba(192,57,43,0.3); }
@@ -82,9 +82,9 @@
   .flow-bar { display: flex; align-items: stretch; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; margin-bottom: 1.5rem; }
   .flow-node { flex: 1; padding: 12px 16px; }
   .flow-node:not(:last-child) { border-right: 1px solid var(--border); }
-  .fn-tag { font-size: 0.62rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-mono); }
-  .fn-name { font-size: 0.88rem; font-weight: 700; color: var(--g-accent); margin-top: 3px; font-family: var(--font-mono); }
-  .fn-price { font-size: 0.75rem; color: var(--text2); margin-top: 4px; font-family: var(--font-mono); min-height: 1.1em; }
+  .fn-tag { font-size: 1rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-mono); }
+  .fn-name { font-size: 1rem; font-weight: 700; color: var(--g-accent); margin-top: 3px; font-family: var(--font-mono); }
+  .fn-price { font-size: 1rem; color: var(--text2); margin-top: 4px; font-family: var(--font-mono); min-height: 1.1em; }
   .flow-arrow { display: flex; align-items: center; padding: 0 6px; color: var(--g-bright); font-size: 1.2rem; background: var(--surface2); }
 
   /* MAIN GRID */
@@ -93,26 +93,26 @@
   /* SECTION */
   .section { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
   .section:last-child { margin-bottom: 0; }
-  .section-title { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--g-bright); font-family: var(--font-mono); font-weight: 700; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .section-title { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--g-bright); font-family: var(--font-mono); font-weight: 700; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
   .section-title::before { content: ''; display: inline-block; width: 3px; height: 12px; background: var(--g-accent); border-radius: 2px; }
 
   /* FIELDS */
   .field { margin-bottom: 0.75rem; }
   .field:last-child { margin-bottom: 0; }
-  .field label { display: block; font-size: 0.7rem; color: var(--text2); margin-bottom: 4px; }
+  .field label { display: block; font-size: 0.94rem; color: var(--text2); margin-bottom: 4px; }
   .field input[type=number], .field select {
     width: 100%; background: var(--surface3); border: 1px solid var(--border); color: var(--text);
-    padding: 7px 10px; border-radius: 5px; font-family: var(--font-mono); font-size: 0.85rem;
+    padding: 7px 10px; border-radius: 5px; font-family: var(--font-mono); font-size: 0.97rem;
     outline: none; transition: border-color 0.15s; appearance: none; -webkit-appearance: none;
   }
   .field input:focus, .field select:focus { border-color: var(--g-accent); background: var(--surface4); }
   .field select option { background: #fff; color: var(--text); }
-  .field .hint { font-size: 0.65rem; color: var(--text3); margin-top: 3px; line-height: 1.4; }
+  .field .hint { font-size: 0.9rem; color: var(--text3); margin-top: 3px; line-height: 1.4; }
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
   /* TABS */
   .tab-bar { display: flex; background: var(--surface3); border: 1px solid var(--border); border-radius: 6px; padding: 3px; gap: 3px; margin-bottom: 1rem; }
-  .tab-btn { flex: 1; padding: 6px 8px; font-size: 0.68rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--text3); background: transparent; border: none; border-radius: 4px; cursor: pointer; transition: background 0.15s, color 0.15s; white-space: nowrap; }
+  .tab-btn { flex: 1; padding: 6px 8px; font-size: 0.8rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--text3); background: transparent; border: none; border-radius: 4px; cursor: pointer; transition: background 0.15s, color 0.15s; white-space: nowrap; }
   .tab-btn.active { background: var(--g-dark); color: var(--g-accent); font-weight: 700; border: 1px solid var(--border2); }
   .tab-btn:hover:not(.active) { background: var(--surface4); color: var(--text2); }
   .tab-panel { display: none; }
@@ -121,7 +121,7 @@
   /* PROFIT RATE SLIDER - BIG */
   .profit-slider-box { background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; }
   .profit-slider-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
-  .profit-slider-label { font-size: 0.7rem; color: var(--text2); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+  .profit-slider-label { font-size: 0.94rem; color: var(--text2); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
   .profit-rate-display { font-size: 2.5rem; font-weight: 700; color: var(--g-accent); font-family: var(--font-mono); line-height: 1; }
   .profit-rate-display span { font-size: 1rem; color: var(--text3); }
   input#profitRate {
@@ -135,11 +135,11 @@
   /* SLIDERS (profit split) */
   .slider-group { margin-bottom: 0.7rem; }
   .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .slider-name { font-size: 0.75rem; color: var(--text2); }
-  .slider-pct { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; color: var(--g-accent); min-width: 40px; text-align: right; }
+  .slider-name { font-size: 1rem; color: var(--text2); }
+  .slider-pct { font-family: var(--font-mono); font-size: 0.97rem; font-weight: 700; color: var(--g-accent); min-width: 40px; text-align: right; }
   input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; background: var(--surface4); border-radius: 2px; outline: none; cursor: pointer; border: 1px solid var(--border); }
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--g-accent); border: 2px solid #fff; cursor: pointer; }
-  .slider-total { font-size: 0.65rem; color: var(--text3); margin-top: 6px; font-family: var(--font-mono); }
+  .slider-total { font-size: 0.9rem; color: var(--text3); margin-top: 6px; font-family: var(--font-mono); }
 
   /* METRICS */
   .metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -148,11 +148,11 @@
   .metric.highlight { border-color: var(--g-accent); background: rgba(46,125,18,0.06); }
   .metric.warn { border-color: var(--amber); }
   .metric.danger { border-color: var(--red); }
-  .m-label { font-size: 0.62rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono); }
+  .m-label { font-size: 1rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono); }
   .m-val { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 700; color: var(--g-accent); margin-top: 4px; }
   .metric.warn .m-val { color: var(--amber); }
   .metric.danger .m-val { color: var(--red); }
-  .m-sub { font-size: 0.62rem; color: var(--text3); margin-top: 3px; }
+  .m-sub { font-size: 1rem; color: var(--text3); margin-top: 3px; }
   .margin-bar-wrap { height: 3px; background: var(--surface4); border-radius: 2px; margin-top: 6px; overflow: hidden; }
   .margin-bar { height: 100%; border-radius: 2px; transition: width 0.3s, background 0.3s; }
 
@@ -163,9 +163,9 @@
   .bk-row.subtotal { background: var(--surface3); }
   .bk-row.grand { background: var(--g-dark); border-top: 1px solid var(--border2); }
   .bk-row.selling { background: rgba(46,125,18,0.05); }
-  .bk-label { font-size: 0.78rem; color: var(--text2); }
+  .bk-label { font-size: 0.9rem; color: var(--text2); }
   .bk-label.bold { font-weight: 700; color: var(--text); }
-  .bk-val { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; color: var(--text); }
+  .bk-val { font-family: var(--font-mono); font-size: 0.94rem; font-weight: 600; color: var(--text); }
   .bk-val.pos { color: var(--g-accent); }
   .bk-val.neg { color: var(--red); }
   .bk-val.big { font-size: 1rem; color: var(--g-accent); }
@@ -175,13 +175,13 @@
   .tp-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
   .tp-box { background: var(--surface3); border: 1px solid var(--border2); border-radius: 6px; padding: 12px; }
   .tp-step { font-size: 0.6rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 4px; }
-  .tp-route { font-size: 0.7rem; color: var(--g-bright); font-family: var(--font-mono); font-weight: 600; margin-bottom: 6px; }
+  .tp-route { font-size: 0.94rem; color: var(--g-bright); font-family: var(--font-mono); font-weight: 600; margin-bottom: 6px; }
   .tp-price { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--g-accent); }
-  .tp-note { font-size: 0.65rem; color: var(--text3); margin-top: 4px; line-height: 1.4; }
+  .tp-note { font-size: 0.9rem; color: var(--text3); margin-top: 4px; line-height: 1.4; }
   .tp-tag { display: inline-block; font-size: 0.6rem; background: rgba(46,125,18,0.10); color: var(--g-bright); border: 1px solid var(--border2); border-radius: 3px; padding: 1px 6px; font-family: var(--font-mono); margin-top: 4px; }
 
   /* DISCLAIMER */
-  .disclaimer { background: rgba(160,104,0,0.06); border: 1px solid rgba(160,104,0,0.25); border-radius: 6px; padding: 12px 16px; font-size: 0.7rem; color: var(--text2); line-height: 1.7; margin-top: 1rem; }
+  .disclaimer { background: rgba(160,104,0,0.06); border: 1px solid rgba(160,104,0,0.25); border-radius: 6px; padding: 12px 16px; font-size: 0.94rem; color: var(--text2); line-height: 1.7; margin-top: 1rem; }
   .disclaimer strong { color: var(--amber); }
 
   @media (max-width: 900px) {
@@ -193,10 +193,70 @@
     .metric-row, .metric-row.tri, .field-row { grid-template-columns: 1fr; }
     .tp-grid { grid-template-columns: 1fr; }
   }
+
+  /* PAGE NAV */
+  .page-nav { display: flex; gap: 0; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; margin-bottom: 1.5rem; }
+  .page-btn { flex: 1; padding: 10px 16px; font-size: 0.9rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); background: transparent; border: none; border-right: 1px solid var(--border); cursor: pointer; transition: background 0.15s, color 0.15s; font-weight: 600; }
+  .page-btn:last-child { border-right: none; }
+  .page-btn.active { background: var(--g-accent); color: #fff; }
+  .page-btn:hover:not(.active) { background: var(--surface4); color: var(--text); }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* WAREHOUSE PAGE */
+  .wh-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .wh-result-highlight { background: var(--g-accent); color: #fff; border-radius: 8px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+  .wh-result-highlight .rh-label { font-size: 0.84rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
+  .wh-result-highlight .rh-val { font-size: 2rem; font-weight: 700; font-family: var(--font-mono); }
+  .wh-result-highlight .rh-sub { font-size: 0.84rem; opacity: 0.8; margin-top: 2px; }
+
+  .wh-breakdown { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+  .wb-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--border); font-size: 0.94rem; }
+  .wb-row:last-child { border-bottom: none; }
+  .wb-row.sub { background: var(--surface3); font-weight: 600; }
+  .wb-label { color: var(--text2); }
+  .wb-val { font-family: var(--font-mono); font-weight: 600; color: var(--text); }
+  .wb-val.pos { color: var(--g-accent); }
+  .wb-val.neg { color: var(--red); }
+
+  /* RECORDS TABLE */
+  .records-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+  .records-title { font-size: 0.9rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--g-bright); font-weight: 700; }
+  .btn-export { background: var(--g-accent); color: #fff; border: none; border-radius: 5px; padding: 6px 14px; font-size: 0.84rem; font-family: var(--font-mono); cursor: pointer; letter-spacing: 0.05em; text-transform: uppercase; }
+  .btn-export:hover { background: var(--g-bright); }
+  .btn-clear { background: transparent; color: var(--red); border: 1px solid rgba(192,57,43,0.3); border-radius: 5px; padding: 6px 14px; font-size: 0.84rem; font-family: var(--font-mono); cursor: pointer; }
+  .btn-clear:hover { background: rgba(192,57,43,0.07); }
+  .btn-add { background: var(--surface2); color: var(--g-accent); border: 1px solid var(--border2); border-radius: 5px; padding: 7px 16px; font-size: 0.9rem; font-family: var(--font-mono); cursor: pointer; font-weight: 700; width: 100%; margin-top: 0.75rem; }
+  .btn-add:hover { background: var(--surface4); }
+
+  .records-table-wrap { overflow-x: auto; }
+  table.records { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.records th { background: var(--surface3); color: var(--text3); font-family: var(--font-mono); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.07em; padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border2); white-space: nowrap; }
+  table.records td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: middle; white-space: nowrap; }
+  table.records tr:last-child td { border-bottom: none; }
+  table.records tr:hover td { background: var(--surface3); }
+  table.records td.mono { font-family: var(--font-mono); color: var(--text); }
+  table.records td.accent { font-family: var(--font-mono); color: var(--g-accent); font-weight: 700; }
+  .empty-state { text-align: center; padding: 2.5rem; color: var(--text3); font-size: 0.8rem; }
+  .del-btn { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 0.9rem; padding: 2px 6px; border-radius: 3px; }
+  .del-btn:hover { color: var(--red); background: rgba(192,57,43,0.08); }
   ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: var(--surface0); }
   ::-webkit-scrollbar-thumb { background: var(--g-dark); border-radius: 3px; }
 </style>
+<script>
+// Thin wrappers defined early so onclick works before main script loads
+function switchPage(page, btn) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.page-btn').forEach(function(b){ b.classList.remove('active'); });
+  var el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  btn.classList.add('active');
+  if (page === 'wh' && typeof whCalc === 'function') whCalc();
+}
+function toggleDDP() { if (typeof _toggleDDP === 'function') _toggleDDP(); }
+function toggleHK()  { if (typeof _toggleHK  === 'function') _toggleHK();  }
+</script>
 </head>
 <body>
 <div class="app">
@@ -215,6 +275,14 @@
     </div>
   </div>
 
+  <!-- PAGE NAV -->
+  <div class="page-nav">
+    <button class="page-btn active" onclick="switchPage('tp',this)">关联交易定价</button>
+    <button class="page-btn" onclick="switchPage('wh',this)">欧洲仓储核算</button>
+    <button class="page-btn" onclick="switchPage('help',this)">使用说明</button>
+  </div>
+
+  <div class="page active" id="page-tp">
   <!-- CTRL BAR -->
   <div class="ctrl-bar">
     <div class="ctrl-item">
@@ -226,8 +294,12 @@
       </select>
     </div>
     <div class="ctrl-item">
-      <span class="ctrl-label">1 外币 = CNY</span>
-      <input type="number" id="fxRate" value="7.80" step="0.01" style="width:80px;" oninput="calc()">
+      <span class="ctrl-label">USD → CNY</span>
+      <input type="number" id="fxUSD" value="7.25" step="0.01" style="width:72px;" oninput="calc()">
+    </div>
+    <div class="ctrl-item">
+      <span class="ctrl-label">EUR → CNY</span>
+      <input type="number" id="fxEUR" value="7.85" step="0.01" style="width:72px;" oninput="calc()">
     </div>
     <div class="ctrl-item">
       <span class="ctrl-label">货物名称</span>
@@ -360,53 +432,76 @@
       <!-- TAB: LOGISTICS -->
       <div class="tab-panel" id="tab-logistics">
         <div class="section">
-          <div class="section-title">中国端费用（CNY）</div>
+          <div class="section-title">中国端费用</div>
           <div class="field-row">
             <div class="field">
-              <label>内陆运费（工厂→港）</label>
+              <label>内陆运费（工厂→港）CNY</label>
               <input type="number" id="cnInlandFreight" value="2000" oninput="calc()">
             </div>
             <div class="field">
-              <label>青岛港杂费</label>
+              <label>青岛港杂费 CNY</label>
               <input type="number" id="cnPortFees" value="3500" oninput="calc()">
             </div>
           </div>
           <div class="field-row">
             <div class="field">
-              <label>国际海运费</label>
-              <input type="number" id="oceanFreight" value="8000" oninput="calc()">
+              <label>国际海运费 <span style="color:var(--g-accent);font-weight:700;">USD $</span></label>
+              <input type="number" id="oceanFreight" value="1200" step="0.01" oninput="calc()">
+              <div class="hint" id="oceanFreightCNY">≈ CNY —</div>
             </div>
             <div class="field">
-              <label>货物保险费</label>
+              <label>货物保险费 CNY</label>
               <input type="number" id="insurance" value="500" oninput="calc()">
             </div>
           </div>
         </div>
         <div class="section">
-          <div class="section-title">欧洲端费用（CNY）</div>
-          <div class="field-row">
-            <div class="field">
-              <label>目的港杂费</label>
-              <input type="number" id="euPortFees" value="4000" oninput="calc()">
-            </div>
-            <div class="field">
-              <label>欧洲陆运费</label>
-              <input type="number" id="euInlandFreight" value="3000" oninput="calc()">
-            </div>
+          <div class="section-title">欧洲端费用 <span style="font-size:0.6rem;color:var(--text3);font-weight:400;letter-spacing:0;">每项可选 EUR 或 USD</span></div>
+
+          <div class="field">
+            <label>目的港杂费
+              <select id="cur-euPortFees" onchange="calc()" style="margin-left:6px;font-size:0.68rem;padding:1px 4px;border-radius:3px;background:var(--surface4);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);">
+                <option value="EUR">EUR</option><option value="USD">USD</option>
+              </select>
+            </label>
+            <input type="number" id="euPortFees" value="450" step="0.01" oninput="calc()">
+            <div class="hint" id="euPortFeesCNY">≈ CNY —</div>
           </div>
-          <div class="field-row">
-            <div class="field">
-              <label>清关代理费</label>
-              <input type="number" id="euCustomsBroker" value="1500" oninput="calc()">
-            </div>
-            <div class="field">
-              <label>仓储费（月）</label>
-              <input type="number" id="euWarehouse" value="2000" oninput="calc()">
-            </div>
+          <div class="field">
+            <label>欧洲陆运费
+              <select id="cur-euInlandFreight" onchange="calc()" style="margin-left:6px;font-size:0.68rem;padding:1px 4px;border-radius:3px;background:var(--surface4);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);">
+                <option value="EUR">EUR</option><option value="USD">USD</option>
+              </select>
+            </label>
+            <input type="number" id="euInlandFreight" value="350" step="0.01" oninput="calc()">
+            <div class="hint" id="euInlandFreightCNY">≈ CNY —</div>
           </div>
-          <div class="field" style="max-width:50%">
-            <label>其他杂费</label>
-            <input type="number" id="euMisc" value="1000" oninput="calc()">
+          <div class="field">
+            <label>清关代理费
+              <select id="cur-euCustomsBroker" onchange="calc()" style="margin-left:6px;font-size:0.68rem;padding:1px 4px;border-radius:3px;background:var(--surface4);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);">
+                <option value="EUR">EUR</option><option value="USD">USD</option>
+              </select>
+            </label>
+            <input type="number" id="euCustomsBroker" value="180" step="0.01" oninput="calc()">
+            <div class="hint" id="euCustomsBrokerCNY">≈ CNY —</div>
+          </div>
+          <div class="field">
+            <label>仓储费（月）
+              <select id="cur-euWarehouse" onchange="calc()" style="margin-left:6px;font-size:0.68rem;padding:1px 4px;border-radius:3px;background:var(--surface4);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);">
+                <option value="EUR">EUR</option><option value="USD">USD</option>
+              </select>
+            </label>
+            <input type="number" id="euWarehouse" value="250" step="0.01" oninput="calc()">
+            <div class="hint" id="euWarehouseCNY">≈ CNY —</div>
+          </div>
+          <div class="field">
+            <label>其他杂费
+              <select id="cur-euMisc" onchange="calc()" style="margin-left:6px;font-size:0.68rem;padding:1px 4px;border-radius:3px;background:var(--surface4);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);">
+                <option value="EUR">EUR</option><option value="USD">USD</option>
+              </select>
+            </label>
+            <input type="number" id="euMisc" value="100" step="0.01" oninput="calc()">
+            <div class="hint" id="euMiscCNY">≈ CNY —</div>
           </div>
         </div>
       </div>
@@ -571,10 +666,438 @@
     <strong>⚠ 重要法律提示：</strong>本工具仅供内部参考，不构成税务建议。关联交易定价须符合 OECD 转让定价指南的"独立交易原则"。实际定价方案、转让定价文档及税务申报<strong>必须</strong>委托持牌税务师审核。香港公司经济实质、荷兰 BV 的 ATAD 合规、中国大陆关联申报均需专项咨询。
   </div>
 
-</div>
+</div><!-- /page-tp -->
+
+  <!-- WAREHOUSE PAGE -->
+  <div class="page" id="page-wh">
+
+    <!-- Row 1: Basic Info -->
+    <div class="section" style="margin-bottom:1rem;">
+      <div class="section-title">基本信息</div>
+      <div class="wh-form-grid">
+        <div class="field">
+          <label>产品名称 Product Name</label>
+          <input type="text" id="wh-product" placeholder="e.g. Hericium Extract 30:1" oninput="whCalc()">
+        </div>
+        <div class="field">
+          <label>Sales / Order No.</label>
+          <input type="text" id="wh-order" placeholder="e.g. SO-2025-001">
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Goods + Freight -->
+    <div class="wh-form-grid">
+      <div class="section">
+        <div class="section-title">货物信息</div>
+        <div class="field">
+          <label>FOB/FCA 采购成本 EUR/KG</label>
+          <input type="number" id="wh-fob" value="15.000" step="0.001" oninput="whCalc()">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>本批托数 Pallets</label>
+            <input type="number" id="wh-pallets" value="2" min="1" oninput="whCalc()">
+          </div>
+          <div class="field">
+            <label>每托净重 KG/Pallet</label>
+            <input type="number" id="wh-kgpallet" value="450" oninput="whCalc()">
+          </div>
+        </div>
+        <div class="field">
+          <label>整柜总托数 Total Pallets/FCL</label>
+          <input type="number" id="wh-totpallets" value="20" oninput="whCalc()">
+          <div class="hint" id="wh-netweight-hint">本批净重：— KG</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">海运 &amp; 汇率</div>
+        <div class="field">
+          <label>整柜海运费 Freight <strong style="color:var(--g-accent)">USD</strong>（总）</label>
+          <input type="number" id="wh-freight-usd" value="2200" oninput="whCalc()">
+          <div class="hint" id="wh-freight-eur-hint">≈ EUR —</div>
+        </div>
+        <div class="field">
+          <label>起运港港杂费 <strong style="color:var(--g-accent)">CNY</strong>（总）</label>
+          <input type="number" id="wh-portfee-cny" value="5000" oninput="whCalc()">
+          <div class="hint" id="wh-portfee-eur-hint">≈ EUR —</div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>USD/EUR 汇率</label>
+            <input type="number" id="wh-fx-usdeur" value="0.920" step="0.001" oninput="whCalc()">
+          </div>
+          <div class="field">
+            <label>CNY/EUR 汇率</label>
+            <input type="number" id="wh-fx-cnyeur" value="0.127" step="0.001" oninput="whCalc()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Finance dates + Duty/Insurance + Destination -->
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin-bottom:1rem;">
+
+      <div class="section">
+        <div class="section-title">财务成本（日期驱动）</div>
+        <div class="hint" style="margin-bottom:0.75rem; font-size:0.82rem; color:var(--text3); line-height:1.5;">占用资金 × 0.05% / 天，自动按天数计算</div>
+        <div class="field">
+          <label>采购付款日期</label>
+          <input type="date" id="wh-date-payment" oninput="whCalc()">
+        </div>
+        <div class="field">
+          <label>ETD（预计离港日）</label>
+          <input type="date" id="wh-date-etd" oninput="whCalc()">
+        </div>
+        <div class="field">
+          <label>货款预计到账日期</label>
+          <input type="date" id="wh-date-received" oninput="whCalc()">
+        </div>
+        <div style="background:var(--surface3); border:1px solid var(--border); border-radius:6px; padding:10px 12px; margin-top:0.5rem;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+            <span style="color:var(--text3);">财务费用1（付款→ETD）</span>
+            <span style="font-family:var(--font-mono); font-weight:600; color:var(--g-accent);" id="wh-fin1-display">— EUR/KG</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+            <span style="color:var(--text3);">天数</span>
+            <span style="font-family:var(--font-mono); color:var(--text2);" id="wh-days1-display">—</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px; border-top:1px solid var(--border); padding-top:4px; margin-top:4px;">
+            <span style="color:var(--text3);">财务费用2（ETD→到账）</span>
+            <span style="font-family:var(--font-mono); font-weight:600; color:var(--g-accent);" id="wh-fin2-display">— EUR/KG</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+            <span style="color:var(--text3);">天数</span>
+            <span style="font-family:var(--font-mono); color:var(--text2);" id="wh-days2-display">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">关税 &amp; 保险</div>
+        <div class="field">
+          <label>关税率 Duty Rate %</label>
+          <input type="number" id="wh-duty" value="0" step="0.1" oninput="whCalc()">
+        </div>
+        <div class="field">
+          <label>保险 Insurance EUR/KG</label>
+          <input type="number" id="wh-insurance" value="0.050" step="0.001" oninput="whCalc()">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">目的港 &amp; 仓储出库</div>
+        <div class="field">
+          <label>FCL 港口到仓费 EUR（总）</label>
+          <input type="number" id="wh-fcl-eu" value="2000" oninput="whCalc()">
+          <div class="hint" id="wh-fcl-per-kg">≈ EUR/KG —</div>
+        </div>
+        <div class="field">
+          <label>欧洲仓出库成本 EUR/KG</label>
+          <input type="number" id="wh-exw-cost" value="0.000" step="0.001" oninput="whCalc()">
+          <div class="hint">仓储操作、出库人工等</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DDP LOGISTICS OPTIONAL -->
+    <div class="section" style="margin-bottom:1rem;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:0.75rem;">
+        <div class="section-title" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">DDP 末端物流（可选）</div>
+        <label class="hk-toggle-wrap">
+          <div class="toggle-switch" id="ddpToggle" onclick="toggleDDP()"><div class="toggle-knob"></div></div>
+          <span class="hk-toggle-state off" id="ddpToggleState">关闭</span>
+        </label>
+        <span style="font-size:0.82rem; color:var(--text3);">开启后在 EXW 基础上加算末端物流，得出 DDP 价格</span>
+      </div>
+      <div id="ddp-fields" style="display:none;">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px;">
+          <div class="field">
+            <label>末端陆运费 EUR/KG</label>
+            <input type="number" id="wh-ddp-freight" value="0.200" step="0.001" oninput="whCalc()">
+          </div>
+          <div class="field">
+            <label>进口清关费 EUR/KG</label>
+            <input type="number" id="wh-ddp-customs" value="0.050" step="0.001" oninput="whCalc()">
+          </div>
+          <div class="field">
+            <label>目的地操作费 EUR/KG</label>
+            <input type="number" id="wh-ddp-handling" value="0.050" step="0.001" oninput="whCalc()">
+          </div>
+          <div class="field">
+            <label>其他 DDP 杂费 EUR/KG</label>
+            <input type="number" id="wh-ddp-misc" value="0.000" step="0.001" oninput="whCalc()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARGIN TIERS -->
+    <div class="section" style="margin-bottom:1rem;">
+      <div class="section-title">分层利润率设置</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px;">
+        <div class="field">
+          <label>≥ 5 Pallets Margin %</label>
+          <input type="number" id="wh-m1" value="8" step="0.1" oninput="whCalc()">
+        </div>
+        <div class="field">
+          <label>2–4 Pallets Margin %</label>
+          <input type="number" id="wh-m2" value="13" step="0.1" oninput="whCalc()">
+        </div>
+        <div class="field">
+          <label>1 Pallet Margin %</label>
+          <input type="number" id="wh-m3" value="18" step="0.1" oninput="whCalc()">
+        </div>
+        <div class="field">
+          <label>SKU / MOQ Margin %</label>
+          <input type="number" id="wh-m4" value="25" step="0.1" oninput="whCalc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;" id="wh-results-grid">
+      <!-- EXW Result -->
+      <div>
+        <div class="wh-result-highlight">
+          <div>
+            <div class="rh-label">EXW 欧洲仓出库成本</div>
+            <div class="rh-val" id="wh-exw-total">—</div>
+            <div class="rh-sub">EUR/KG</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="rh-label">本批净重</div>
+            <div class="rh-val" id="wh-total-kg">—</div>
+            <div class="rh-sub">KG</div>
+          </div>
+        </div>
+        <div class="section" style="margin-bottom:0;">
+          <div class="section-title">EXW 成本拆解 EUR/KG</div>
+          <div class="wh-breakdown">
+            <div class="wb-row"><span class="wb-label">FOB/FCA 采购成本</span><span class="wb-val" id="wb-fob">—</span></div>
+            <div class="wb-row"><span class="wb-label">海运费摊销</span><span class="wb-val" id="wb-freight">—</span></div>
+            <div class="wb-row"><span class="wb-label">起运港杂费摊销</span><span class="wb-val" id="wb-portfee">—</span></div>
+            <div class="wb-row"><span class="wb-label">财务费用1（付款→ETD）</span><span class="wb-val" id="wb-fin1">—</span></div>
+            <div class="wb-row sub"><span class="wb-label">CFR Price</span><span class="wb-val pos" id="wb-cfr">—</span></div>
+            <div class="wb-row"><span class="wb-label">关税 Duty</span><span class="wb-val neg" id="wb-duty">—</span></div>
+            <div class="wb-row"><span class="wb-label">保险 Insurance</span><span class="wb-val neg" id="wb-ins">—</span></div>
+            <div class="wb-row"><span class="wb-label">港口到仓摊销</span><span class="wb-val neg" id="wb-fcl">—</span></div>
+            <div class="wb-row"><span class="wb-label">仓库出库成本</span><span class="wb-val neg" id="wb-exwcost">—</span></div>
+            <div class="wb-row"><span class="wb-label">财务费用2（ETD→到账）</span><span class="wb-val neg" id="wb-fin2">—</span></div>
+            <div class="wb-row sub"><span class="wb-label" style="font-weight:700;color:var(--text);">EXW 出库总成本</span><span class="wb-val pos" id="wb-exwtotal">—</span></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:0.75rem;">
+            <div class="metric highlight"><div class="m-label">≥ 5 Pallets</div><div class="m-val" id="wh-p1">—</div><div class="m-sub" id="wh-p1-sub">EUR/KG</div></div>
+            <div class="metric"><div class="m-label">2–4 Pallets</div><div class="m-val" id="wh-p2">—</div><div class="m-sub" id="wh-p2-sub">EUR/KG</div></div>
+            <div class="metric"><div class="m-label">1 Pallet</div><div class="m-val" id="wh-p3">—</div><div class="m-sub" id="wh-p3-sub">EUR/KG</div></div>
+            <div class="metric"><div class="m-label">SKU / MOQ</div><div class="m-val" id="wh-p4">—</div><div class="m-sub" id="wh-p4-sub">EUR/KG</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DDP Result -->
+      <div id="ddp-result-col" style="opacity:0.25; pointer-events:none;">
+        <div class="wh-result-highlight" style="background:var(--g-mid);">
+          <div>
+            <div class="rh-label">DDP 完税交货成本</div>
+            <div class="rh-val" id="wh-ddp-total">—</div>
+            <div class="rh-sub">EUR/KG</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="rh-label">额外物流成本</div>
+            <div class="rh-val" id="wh-ddp-extra">—</div>
+            <div class="rh-sub">EUR/KG</div>
+          </div>
+        </div>
+        <div class="section" style="margin-bottom:0;">
+          <div class="section-title">DDP 成本拆解 EUR/KG</div>
+          <div class="wh-breakdown">
+            <div class="wb-row"><span class="wb-label">EXW 出库成本</span><span class="wb-val" id="ddp-wb-exw">—</span></div>
+            <div class="wb-row"><span class="wb-label">末端陆运费</span><span class="wb-val neg" id="ddp-wb-freight">—</span></div>
+            <div class="wb-row"><span class="wb-label">进口清关费</span><span class="wb-val neg" id="ddp-wb-customs">—</span></div>
+            <div class="wb-row"><span class="wb-label">目的地操作费</span><span class="wb-val neg" id="ddp-wb-handling">—</span></div>
+            <div class="wb-row"><span class="wb-label">其他杂费</span><span class="wb-val neg" id="ddp-wb-misc">—</span></div>
+            <div class="wb-row sub"><span class="wb-label" style="font-weight:700;color:var(--text);">DDP 总成本</span><span class="wb-val pos" id="ddp-wb-total">—</span></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:0.75rem;">
+            <div class="metric highlight"><div class="m-label">≥ 5 Pallets DDP</div><div class="m-val" id="ddp-p1">—</div><div class="m-sub" id="ddp-p1-sub">EUR/KG</div></div>
+            <div class="metric"><div class="m-label">2–4 Pallets DDP</div><div class="m-val" id="ddp-p2">—</div><div class="m-sub" id="ddp-p2-sub">EUR/KG</div></div>
+            <div class="metric"><div class="m-label">1 Pallet DDP</div><div class="m-val" id="ddp-p3">—</div><div class="m-sub" id="ddp-p3-sub">EUR/KG</div></div>
+            <div class="metric"><div class="m-label">SKU / MOQ DDP</div><div class="m-val" id="ddp-p4">—</div><div class="m-sub" id="ddp-p4-sub">EUR/KG</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECORDS -->
+    <div class="section">
+      <div class="records-bar">
+        <span class="records-title">本次会话记录（关闭浏览器后自动清空）</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-clear" onclick="clearRecords()">清空</button>
+          <button class="btn-export" onclick="exportExcel()">导出 Excel</button>
+        </div>
+      </div>
+      <div class="records-table-wrap">
+        <table class="records" id="recordsTable">
+          <thead>
+            <tr>
+              <th>#</th><th>时间</th><th>产品</th><th>Order No.</th>
+              <th>净重 KG</th><th>托数</th><th>FOB EUR/KG</th>
+              <th>EXW成本</th><th>DDP成本</th>
+              <th>≥5P EXW价</th><th>2-4P EXW价</th><th>1P EXW价</th><th>SKU EXW价</th>
+              <th>≥5P DDP价</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTbody">
+            <tr><td colspan="15" class="empty-state">暂无记录 · 点击下方按钮保存当前核算结果</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn-add" onclick="addRecord()">+ 保存当前核算结果到记录</button>
+    </div>
+
+  </div><!-- /page-wh -->
+
+
+  <!-- HELP PAGE -->
+  <div class="page" id="page-help">
+    <div style="max-width:820px; margin:0 auto;">
+
+      <div class="section" style="margin-bottom:1.25rem;">
+        <div class="section-title">工具概览</div>
+        <p style="font-size:1rem; color:var(--text2); line-height:1.8; margin-bottom:0.75rem;">
+          本工具分为两个核算模块，通过顶部导航切换。所有数据均在本地浏览器计算，不上传任何服务器。
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+          <div style="background:var(--surface3); border:1px solid var(--border2); border-radius:8px; padding:1rem;">
+            <div style="font-weight:700; color:var(--g-accent); margin-bottom:0.5rem; font-size:1rem;">关联交易定价</div>
+            <p style="font-size:0.9rem; color:var(--text2); line-height:1.7;">用于集团内部三主体（青岛→香港→荷兰）的转让定价核算。输入成本，设定整体利润率，工具自动推导终端售价并按比例分配至各实体。</p>
+          </div>
+          <div style="background:var(--surface3); border:1px solid var(--border2); border-radius:8px; padding:1rem;">
+            <div style="font-weight:700; color:var(--g-accent); margin-bottom:0.5rem; font-size:1rem;">欧洲仓储核算</div>
+            <p style="font-size:0.9rem; color:var(--text2); line-height:1.7;">从 FOB 采购成本出发，逐层累加海运、港杂、关税、财务成本、仓储等，得出 EXW 出库成本和分层报价，可选叠加 DDP 末端物流。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-bottom:1.25rem;">
+        <div class="section-title">欧洲仓储核算 — 字段说明</div>
+        <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+          <thead>
+            <tr style="background:var(--surface3);">
+              <th style="text-align:left; padding:8px 12px; border-bottom:1px solid var(--border2); color:var(--text3); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap;">字段</th>
+              <th style="text-align:left; padding:8px 12px; border-bottom:1px solid var(--border2); color:var(--text3); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em;">说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">FOB/FCA 采购成本</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;">工厂离港价，单位 EUR/KG。这是财务成本计算的基础资金占用金额。</td></tr>
+            <tr style="border-bottom:1px solid var(--border); background:var(--surface3);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">本批托数 / 每托净重</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;">决定本批货的净重（托数 × 每托KG）。整柜总托数用于摊算整柜费用中本批承担的比例。</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">整柜总托数</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;">整个集装箱的总托数容量，用于按比例摊销整柜运费和港杂费。例：整柜20托，本批2托，则承担 2/20 = 10% 的整柜费用。</td></tr>
+            <tr style="border-bottom:1px solid var(--border); background:var(--surface3);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">整柜海运费 USD</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;">整柜从中国到鹿特丹的海运报价（USD），按 USD/EUR 汇率换算后按 FCL KG 摊销到本批。</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">起运港港杂费 CNY</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;">青岛港装箱、报关、THC 等费用合计（CNY），按 CNY/EUR 汇率换算后摊销。</td></tr>
+            <tr style="border-bottom:1px solid var(--border); background:var(--surface3);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">财务成本（日期驱动）</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;"><strong>计算公式：FOB采购成本 × 0.05% × 天数</strong><br>· 费用1：采购付款日 → ETD（资金已付出但货未到欧洲）<br>· 费用2：ETD → 货款到账日（货已销售但资金未回笼）<br>两段分开计算，日期留空则该段费用计为 0。</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">CFR Price</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;">= FOB + 海运费/KG + 港杂费/KG + 财务费用1。这是货物抵达目的港前的成本基线，关税按此计算。</td></tr>
+            <tr style="border-bottom:1px solid var(--border); background:var(--surface3);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">关税 Duty Rate</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;">EU 进口关税率，基于 CFR Price 计算（关税 = CFR × 税率）。食品原料、精细化工税率不同，请提前查询 HS Code。</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">FCL 港口到仓费</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;">从鹿特丹港到荷兰仓库的整柜费用（EUR 总额），按<strong>本批实际净重</strong>摊销（而非整柜容量）。</td></tr>
+            <tr style="border-bottom:1px solid var(--border); background:var(--surface3);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">EXW 出库成本</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;">货物放在欧洲仓库，客户自提的成本价。在此基础上加利润率得出各档报价。</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 12px; font-family:var(--font-mono); color:var(--g-bright); white-space:nowrap;">DDP 末端物流</td><td style="padding:8px 12px; color:var(--text2); line-height:1.6;">可选项。开启后在 EXW 成本基础上叠加末端陆运、清关、操作等费用，得出 DDP（完税交货）价格，适用于为客户提供门到门服务。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section" style="margin-bottom:1.25rem;">
+        <div class="section-title">成本计算链路</div>
+        <div style="background:var(--surface3); border:1px solid var(--border); border-radius:8px; padding:1rem 1.25rem; font-family:var(--font-mono); font-size:0.88rem; line-height:2.2; color:var(--text2);">
+          <div><span style="color:var(--g-accent); font-weight:700;">FOB</span> 采购成本（EUR/KG）</div>
+          <div style="padding-left:1rem; color:var(--text3);">+ 海运费摊销（整柜USD ÷ 整柜KG × USD/EUR）</div>
+          <div style="padding-left:1rem; color:var(--text3);">+ 起运港杂费摊销（CNY ÷ 整柜KG × CNY/EUR）</div>
+          <div style="padding-left:1rem; color:var(--text3);">+ 财务费用1（FOB × 0.05% × 天数）</div>
+          <div style="border-top:1px dashed var(--border2); padding-top:0.25rem;"><span style="color:var(--g-accent); font-weight:700;">= CFR</span>（到港成本）</div>
+          <div style="padding-left:1rem; color:var(--text3);">+ 关税（CFR × 关税率%）</div>
+          <div style="padding-left:1rem; color:var(--text3);">+ 保险（EUR/KG）</div>
+          <div style="padding-left:1rem; color:var(--text3);">+ 港口到仓费（总额 ÷ 本批净重）</div>
+          <div style="padding-left:1rem; color:var(--text3);">+ 仓库出库成本（EUR/KG）</div>
+          <div style="padding-left:1rem; color:var(--text3);">+ 财务费用2（FOB × 0.05% × 天数）</div>
+          <div style="border-top:1px dashed var(--border2); padding-top:0.25rem;"><span style="color:var(--g-accent); font-weight:700;">= EXW</span>（欧洲仓出库成本）</div>
+          <div style="padding-left:1rem; color:var(--text3);">÷ (1 - 利润率%) = <span style="color:var(--g-bright)">EXW 报价</span></div>
+          <div style="border-top:1px dashed var(--border2); padding-top:0.25rem; color:var(--text3);">+ 末端物流（可选：陆运+清关+操作+杂费）</div>
+          <div><span style="color:var(--g-accent); font-weight:700;">= DDP</span>（完税交货成本）</div>
+          <div style="padding-left:1rem; color:var(--text3);">÷ (1 - 利润率%) = <span style="color:var(--g-bright)">DDP 报价</span></div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-bottom:1.25rem;">
+        <div class="section-title">记录与导出</div>
+        <div style="font-size:0.9rem; color:var(--text2); line-height:1.9;">
+          <p>· 每次核算完成后，点击「<strong style="color:var(--g-accent)">+ 保存当前核算结果到记录</strong>」将当前结果追加到记录表。</p>
+          <p>· 记录仅存在于<strong>当前浏览器会话</strong>的内存中。关闭标签页、关闭浏览器或刷新页面后，记录自动清空。</p>
+          <p>· 点击「<strong style="color:var(--g-accent)">导出 Excel</strong>」下载 CSV 文件，使用 UTF-8 BOM 编码，Excel 直接打开不乱码。</p>
+          <p>· 每个人打开页面都看到独立的空白记录，不同设备、不同人之间的记录不共享。</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">重要提示</div>
+        <div style="font-size:0.9rem; color:var(--text2); line-height:1.9; background:rgba(160,104,0,0.06); border:1px solid rgba(160,104,0,0.25); border-radius:6px; padding:1rem 1.25rem;">
+          <p>· 本工具中的关联交易定价仅供内部参考，不构成税务建议。实际转让定价方案须符合 OECD 指南，并由专业税务师审核。</p>
+          <p>· 财务成本率（0.05%/天 ≈ 18.25%/年）为参考值，请根据公司实际融资成本调整（当前工具版本为固定值）。</p>
+          <p>· 关税税率请以最新 HS Code 查询结果为准，本工具不保证税率实时准确。</p>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /page-help -->
+
+</div><!-- /app outer -->
 
 <script>
 let hkEnabled = true;
+let ddpEnabled = false;
+
+function _toggleHK() {
+  hkEnabled = !hkEnabled;
+  var sw = document.getElementById('hkToggle');
+  var state = document.getElementById('hkToggleState');
+  if(sw) sw.classList.toggle('on', hkEnabled);
+  if(state){ state.textContent = hkEnabled ? '启用' : '关闭'; state.classList.toggle('off', !hkEnabled); }
+  document.querySelectorAll('.hk-node, .hk-arrow').forEach(function(el){ el.classList.toggle('collapsed', !hkEnabled); });
+  ['hk-slider-group','tp-box-hk','m-hk'].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.classList.toggle('hk-disabled', !hkEnabled);
+  });
+  var sub = document.getElementById('headerSub');
+  if(sub) sub.textContent = hkEnabled ? '青岛主体 → 香港 Ltd → 荷兰 BV → 欧洲终端客户' : '青岛主体 → 荷兰 BV → 欧洲终端客户（两层直连）';
+  if (!hkEnabled) {
+    document.getElementById('sl-hk').value = 0; document.getElementById('sv-hk').textContent = '0%';
+    var cn = parseInt(document.getElementById('sl-cn').value);
+    var nl = parseInt(document.getElementById('sl-nl').value);
+    var tot = cn + nl || 1;
+    var newCn = Math.round(cn / tot * 100);
+    document.getElementById('sl-cn').value = newCn; document.getElementById('sl-nl').value = 100 - newCn;
+    document.getElementById('sv-cn').textContent = newCn + '%'; document.getElementById('sv-nl').textContent = (100 - newCn) + '%';
+  } else {
+    document.getElementById('sl-cn').value = 40; document.getElementById('sv-cn').textContent = '40%';
+    document.getElementById('sl-hk').value = 20; document.getElementById('sv-hk').textContent = '20%';
+    document.getElementById('sl-nl').value = 40; document.getElementById('sv-nl').textContent = '40%';
+  }
+  calc();
+}
+
+function _toggleDDP() {
+  ddpEnabled = !ddpEnabled;
+  var sw = document.getElementById('ddpToggle');
+  var state = document.getElementById('ddpToggleState');
+  var fields = document.getElementById('ddp-fields');
+  var col = document.getElementById('ddp-result-col');
+  if(sw) sw.classList.toggle('on', ddpEnabled);
+  if(state){ state.textContent = ddpEnabled ? '启用' : '关闭'; state.classList.toggle('off', !ddpEnabled); }
+  if(fields) fields.style.display = ddpEnabled ? 'block' : 'none';
+  if(col){ col.style.opacity = ddpEnabled ? '1' : '0.25'; col.style.pointerEvents = ddpEnabled ? 'auto' : 'none'; }
+  whCalc();
+}
+
+
 
 function v(id) { return parseFloat(document.getElementById(id).value) || 0; }
 function curSym(cur) { return cur === 'EUR' ? '€' : cur === 'USD' ? '$' : '¥'; }
@@ -584,39 +1107,7 @@ function fmtN(n, sym) {
   return (neg ? '-' : '') + (sym || '¥') + Math.abs(n).toLocaleString('zh-CN', {minimumFractionDigits: 0, maximumFractionDigits: 0});
 }
 
-function toggleHK() {
-  hkEnabled = !hkEnabled;
-  const sw = document.getElementById('hkToggle');
-  const state = document.getElementById('hkToggleState');
-  sw.classList.toggle('on', hkEnabled);
-  state.textContent = hkEnabled ? '启用' : '关闭';
-  state.classList.toggle('off', !hkEnabled);
-  document.querySelectorAll('.hk-node, .hk-arrow').forEach(el => el.classList.toggle('collapsed', !hkEnabled));
-  document.getElementById('hk-slider-group').classList.toggle('hk-disabled', !hkEnabled);
-  document.getElementById('tp-box-hk').classList.toggle('hk-disabled', !hkEnabled);
-  document.getElementById('m-hk').classList.toggle('hk-disabled', !hkEnabled);
-  document.getElementById('headerSub').textContent = hkEnabled
-    ? '青岛主体 → 香港 Ltd → 荷兰 BV → 欧洲终端客户'
-    : '青岛主体 → 荷兰 BV → 欧洲终端客户（两层直连）';
 
-  if (!hkEnabled) {
-    document.getElementById('sl-hk').value = 0;
-    document.getElementById('sv-hk').textContent = '0%';
-    const cn = parseInt(document.getElementById('sl-cn').value);
-    const nl = parseInt(document.getElementById('sl-nl').value);
-    const tot = cn + nl || 1;
-    const newCn = Math.round(cn / tot * 100);
-    document.getElementById('sl-cn').value = newCn;
-    document.getElementById('sl-nl').value = 100 - newCn;
-    document.getElementById('sv-cn').textContent = newCn + '%';
-    document.getElementById('sv-nl').textContent = (100 - newCn) + '%';
-  } else {
-    document.getElementById('sl-cn').value = 40; document.getElementById('sv-cn').textContent = '40%';
-    document.getElementById('sl-hk').value = 20; document.getElementById('sv-hk').textContent = '20%';
-    document.getElementById('sl-nl').value = 40; document.getElementById('sv-nl').textContent = '40%';
-  }
-  calc();
-}
 
 function syncSliders(moved) {
   const ids = hkEnabled ? ['cn', 'hk', 'nl'] : ['cn', 'nl'];
@@ -642,9 +1133,25 @@ function switchTab(tab, btn) {
   btn.classList.add('active');
 }
 
+function fxOf(cur) {
+  if (cur === 'USD') return parseFloat(document.getElementById('fxUSD').value) || 7.25;
+  if (cur === 'EUR') return parseFloat(document.getElementById('fxEUR').value) || 7.85;
+  return 1;
+}
+
+function toCNY(amount, cur) { return amount * fxOf(cur); }
+
+function updateHint(fieldId, amount, cur) {
+  const el = document.getElementById(fieldId + 'CNY');
+  if (!el) return;
+  const cny = toCNY(amount, cur);
+  el.textContent = '≈ ¥' + cny.toLocaleString('zh-CN', {maximumFractionDigits: 0});
+}
+
 function calc() {
   const cur = document.getElementById('currency').value;
-  const fx = parseFloat(document.getElementById('fxRate').value) || 7.8;
+  // fx for the output/reporting currency
+  const fx = cur === 'EUR' ? fxOf('EUR') : cur === 'USD' ? fxOf('USD') : 1;
   const sym = curSym(cur);
   const qty = v('qty');
   const costPerUnit = v('costPerUnit');
@@ -658,15 +1165,40 @@ function calc() {
   const vatRate = v('vatRate') / 100;
   const vatRefund = totalCostCNY * (vatRefundRate / (1 + vatRate));
 
+  // CN costs (CNY)
   const cnInland = v('cnInlandFreight');
   const cnPort = v('cnPortFees');
-  const ocean = v('oceanFreight');
   const ins = v('insurance');
-  const euPort = v('euPortFees');
-  const euInland = v('euInlandFreight');
-  const euBroker = v('euCustomsBroker');
-  const euWh = v('euWarehouse');
-  const euMisc = v('euMisc');
+
+  // Ocean freight in USD → CNY
+  const oceanUSD = v('oceanFreight');
+  const ocean = toCNY(oceanUSD, 'USD');
+  updateHint('oceanFreight', oceanUSD, 'USD');
+
+  // EU costs - each has its own currency selector
+  const euPortCur = document.getElementById('cur-euPortFees').value;
+  const euInlandCur = document.getElementById('cur-euInlandFreight').value;
+  const euBrokerCur = document.getElementById('cur-euCustomsBroker').value;
+  const euWhCur = document.getElementById('cur-euWarehouse').value;
+  const euMiscCur = document.getElementById('cur-euMisc').value;
+
+  const euPortRaw = v('euPortFees');
+  const euInlandRaw = v('euInlandFreight');
+  const euBrokerRaw = v('euCustomsBroker');
+  const euWhRaw = v('euWarehouse');
+  const euMiscRaw = v('euMisc');
+
+  const euPort = toCNY(euPortRaw, euPortCur);
+  const euInland = toCNY(euInlandRaw, euInlandCur);
+  const euBroker = toCNY(euBrokerRaw, euBrokerCur);
+  const euWh = toCNY(euWhRaw, euWhCur);
+  const euMisc = toCNY(euMiscRaw, euMiscCur);
+
+  updateHint('euPortFees', euPortRaw, euPortCur);
+  updateHint('euInlandFreight', euInlandRaw, euInlandCur);
+  updateHint('euCustomsBroker', euBrokerRaw, euBrokerCur);
+  updateHint('euWarehouse', euWhRaw, euWhCur);
+  updateHint('euMisc', euMiscRaw, euMiscCur);
 
   const cifValueCNY = totalCostCNY + ocean + ins;
   const cifValueForeign = cifValueCNY / fx;
@@ -790,6 +1322,207 @@ function calc() {
 }
 
 calc();
+
+// ── WAREHOUSE CALC ──
+let whRecords = [];
+
+function wv(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function ws(id) { return document.getElementById(id).value.trim(); }
+function eur(n) { return '€' + n.toFixed(4); }
+function eur2(n) { return '€' + n.toFixed(2); }
+
+
+function eur4(n) { return '\u20ac' + (isNaN(n) ? '\u2014' : n.toFixed(4)); }
+
+function dateDiff(id1, id2) {
+  var el1 = document.getElementById(id1);
+  var el2 = document.getElementById(id2);
+  if (!el1 || !el2 || !el1.value || !el2.value) return null;
+  var diff = (new Date(el2.value) - new Date(el1.value)) / 86400000;
+  return diff >= 0 ? Math.round(diff) : null;
+}
+
+function whCalc() {
+  const fob = wv('wh-fob');
+  const pallets = wv('wh-pallets');
+  const kgPallet = wv('wh-kgpallet');
+  const totPallets = wv('wh-totpallets') || 20;
+  const netWeight = pallets * kgPallet;
+  const fclKg = totPallets * kgPallet;
+
+  document.getElementById('wh-netweight-hint').textContent = '本批净重：' + netWeight.toLocaleString() + ' KG';
+  document.getElementById('wh-total-kg').textContent = netWeight.toLocaleString();
+
+  const freightUSD = wv('wh-freight-usd');
+  const fxUSDEUR = wv('wh-fx-usdeur') || 0.92;
+  const fxCNYEUR = wv('wh-fx-cnyeur') || 0.127;
+  const portFeeCNY = wv('wh-portfee-cny');
+
+  const freightEUR = freightUSD * fxUSDEUR;
+  const portFeeEUR = portFeeCNY * fxCNYEUR;
+  document.getElementById('wh-freight-eur-hint').textContent = '≈ EUR ' + freightEUR.toFixed(0);
+  document.getElementById('wh-portfee-eur-hint').textContent = '≈ EUR ' + portFeeEUR.toFixed(0);
+
+  const freightEURkg = fclKg > 0 ? freightEUR / fclKg : 0;
+  const portFeeEURkg = fclKg > 0 ? portFeeEUR / fclKg : 0;
+
+  // Financial costs - date driven: capital (FOB) × 0.05%/day
+  const DAILY_RATE = 0.0005;
+  const days1 = dateDiff('wh-date-payment', 'wh-date-etd');
+  const days2 = dateDiff('wh-date-etd', 'wh-date-received');
+  const fin1 = (days1 !== null) ? fob * DAILY_RATE * days1 : 0;
+  const fin2 = (days2 !== null) ? fob * DAILY_RATE * days2 : 0;
+
+  document.getElementById('wh-fin1-display').textContent = days1 !== null ? eur4(fin1) : '请填写日期';
+  document.getElementById('wh-days1-display').textContent = days1 !== null ? days1 + ' 天' : '—';
+  document.getElementById('wh-fin2-display').textContent = days2 !== null ? eur4(fin2) : '请填写日期';
+  document.getElementById('wh-days2-display').textContent = days2 !== null ? days2 + ' 天' : '—';
+
+  const dutyRate = wv('wh-duty') / 100;
+  const insurance = wv('wh-insurance');
+  const fclEU = wv('wh-fcl-eu');
+  const exwCostPerKg = wv('wh-exw-cost');
+
+  document.getElementById('wh-fcl-per-kg').textContent = '≈ EUR/KG ' + (netWeight > 0 ? (fclEU / netWeight).toFixed(4) : '—');
+
+  const cfr = fob + freightEURkg + portFeeEURkg + fin1;
+  const duty = cfr * dutyRate;
+  const fclEURkg = netWeight > 0 ? fclEU / netWeight : 0;
+  const exwTotal = cfr + duty + insurance + fclEURkg + exwCostPerKg + fin2;
+
+  // EXW breakdown
+  document.getElementById('wb-fob').textContent = eur4(fob);
+  document.getElementById('wb-freight').textContent = eur4(freightEURkg);
+  document.getElementById('wb-portfee').textContent = eur4(portFeeEURkg);
+  document.getElementById('wb-fin1').textContent = eur4(fin1);
+  document.getElementById('wb-cfr').textContent = eur4(cfr);
+  document.getElementById('wb-duty').textContent = eur4(duty);
+  document.getElementById('wb-ins').textContent = eur4(insurance);
+  document.getElementById('wb-fcl').textContent = eur4(fclEURkg);
+  document.getElementById('wb-exwcost').textContent = eur4(exwCostPerKg);
+  document.getElementById('wb-fin2').textContent = eur4(fin2);
+  document.getElementById('wb-exwtotal').textContent = eur4(exwTotal);
+  document.getElementById('wh-exw-total').textContent = '€' + exwTotal.toFixed(4);
+
+  // EXW tiered prices
+  const margins = [wv('wh-m1'), wv('wh-m2'), wv('wh-m3'), wv('wh-m4')];
+  const pids = ['wh-p1','wh-p2','wh-p3','wh-p4'];
+  const psubs = ['wh-p1-sub','wh-p2-sub','wh-p3-sub','wh-p4-sub'];
+  const mlabels = ['≥5P','2-4P','1P','SKU'];
+  const exwPrices = margins.map((m, i) => {
+    const price = m < 100 ? exwTotal / (1 - m/100) : 0;
+    document.getElementById(pids[i]).textContent = '€' + price.toFixed(4);
+    document.getElementById(psubs[i]).textContent = mlabels[i] + ' Margin ' + m + '%';
+    return price;
+  });
+
+  // DDP
+  if (ddpEnabled) {
+    const ddpFreight = wv('wh-ddp-freight');
+    const ddpCustoms = wv('wh-ddp-customs');
+    const ddpHandling = wv('wh-ddp-handling');
+    const ddpMisc = wv('wh-ddp-misc');
+    const ddpExtra = ddpFreight + ddpCustoms + ddpHandling + ddpMisc;
+    const ddpTotal = exwTotal + ddpExtra;
+
+    document.getElementById('wh-ddp-total').textContent = '€' + ddpTotal.toFixed(4);
+    document.getElementById('wh-ddp-extra').textContent = '€' + ddpExtra.toFixed(4);
+    document.getElementById('ddp-wb-exw').textContent = eur4(exwTotal);
+    document.getElementById('ddp-wb-freight').textContent = eur4(ddpFreight);
+    document.getElementById('ddp-wb-customs').textContent = eur4(ddpCustoms);
+    document.getElementById('ddp-wb-handling').textContent = eur4(ddpHandling);
+    document.getElementById('ddp-wb-misc').textContent = eur4(ddpMisc);
+    document.getElementById('ddp-wb-total').textContent = eur4(ddpTotal);
+
+    const ddpPids = ['ddp-p1','ddp-p2','ddp-p3','ddp-p4'];
+    const ddpSubs = ['ddp-p1-sub','ddp-p2-sub','ddp-p3-sub','ddp-p4-sub'];
+    margins.forEach((m, i) => {
+      const price = m < 100 ? ddpTotal / (1 - m/100) : 0;
+      document.getElementById(ddpPids[i]).textContent = '€' + price.toFixed(4);
+      document.getElementById(ddpSubs[i]).textContent = mlabels[i] + ' DDP ' + m + '%';
+    });
+
+    window._whState = { fob, pallets, kgPallet, netWeight, fin1, fin2, days1, days2, cfr, exwTotal, ddpTotal, ddpExtra, margins, exwPrices, ddpEnabled: true };
+  } else {
+    window._whState = { fob, pallets, kgPallet, netWeight, fin1, fin2, days1, days2, cfr, exwTotal, ddpTotal: null, ddpExtra: null, margins, exwPrices, ddpEnabled: false };
+  }
+}
+
+function addRecord() {
+  if (!window._whState) { whCalc(); }
+  const s = window._whState;
+  const product = ws('wh-product') || '（未填）';
+  const order = ws('wh-order') || '—';
+  const now = new Date();
+  const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const prices = s.margins.map(m => (s.exwTotal / (1 - m/100)).toFixed(4));
+
+  whRecords.push({ time: timeStr, product, order, kg: s.netWeight, pallets: s.pallets, fob: s.fob.toFixed(4), exw: s.exwTotal.toFixed(4), p1: prices[0], p2: prices[1], p3: prices[2], p4: prices[3] });
+  renderRecords();
+}
+
+function renderRecords() {
+  const tbody = document.getElementById('recordsTbody');
+  if (whRecords.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="13" class="empty-state">暂无记录 · 点击下方按钮保存当前核算结果</td></tr>';
+    return;
+  }
+  tbody.innerHTML = whRecords.map((r, i) => `
+    <tr>
+      <td class="mono">${i+1}</td>
+      <td>${r.time}</td>
+      <td>${r.product}</td>
+      <td class="mono">${r.order}</td>
+      <td class="mono">${r.kg.toLocaleString()}</td>
+      <td class="mono">${r.pallets}</td>
+      <td class="mono">€${r.fob}</td>
+      <td class="accent">€${r.exw}</td>
+      <td class="mono">€${r.p1}</td>
+      <td class="mono">€${r.p2}</td>
+      <td class="mono">€${r.p3}</td>
+      <td class="mono">€${r.p4}</td>
+      <td><button class="del-btn" onclick="deleteRecord(${i})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function deleteRecord(i) {
+  whRecords.splice(i, 1);
+  renderRecords();
+}
+
+function clearRecords() {
+  if (whRecords.length === 0) return;
+  if (confirm('确认清空所有记录？')) { whRecords = []; renderRecords(); }
+}
+
+function exportExcel() {
+  if (whRecords.length === 0) { alert('暂无记录可导出'); return; }
+
+  // Build CSV with BOM for Excel Chinese encoding
+  const headers = ['#','时间','产品名称','Order No.','净重 KG','托数 Pallets','FOB EUR/KG','EXW成本 EUR/KG','≥5P报价 EUR/KG','2-4P报价 EUR/KG','1P报价 EUR/KG','SKU报价 EUR/KG'];
+  const rows = whRecords.map((r, i) => [i+1, r.time, r.product, r.order, r.kg, r.pallets, r.fob, r.exw, r.p1, r.p2, r.p3, r.p4]);
+
+  const csv = [headers, ...rows].map(row => row.map(cell => {
+    const s = String(cell);
+    return s.includes(',') || s.includes('"') || s.includes('\n') ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(',')).join('\n');
+
+  const bom = '\uFEFF';
+  const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const date = new Date();
+  a.download = 'NATROVIA_仓储核算_' + date.getFullYear() + (date.getMonth()+1).toString().padStart(2,'0') + date.getDate().toString().padStart(2,'0') + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// switchPage defined early in <head>
+
+whCalc();
+
 </script>
 </body>
 </html>
